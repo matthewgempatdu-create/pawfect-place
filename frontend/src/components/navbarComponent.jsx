@@ -9,6 +9,7 @@ import {
   subscribeToSessionChanges,
 } from "../services/sessionService";
 import { apiRequest, apiBlobRequest } from "../services/apiService";
+import { useUnreadMessages } from "../services/messageService";
 
 function LogoutDialog({ onConfirm, onCancel }) {
   useEffect(() => {
@@ -74,6 +75,7 @@ export default function Navbar() {
 
   const role = session?.user.role;
   const isStaff = role === "admin" || role === "staff";
+  const unreadMessages = useUnreadMessages(role === "adopter");
   const firstName =
     session?.user.fullName?.trim().split(/\s+/)[0] || "there";
   const displayName = nickname || firstName;
@@ -279,6 +281,26 @@ export default function Navbar() {
                 </li>
               )}
 
+              {role === "adopter" && (
+                <li>
+                  <NavLink
+                    to="/messages"
+                    className={linkClass}
+                    onClick={closeMenu}
+                  >
+                    Messages
+                    {unreadMessages > 0 && (
+                      <span
+                        className="nav-badge"
+                        aria-label={`${unreadMessages} unread messages`}
+                      >
+                        {unreadMessages > 9 ? "9+" : unreadMessages}
+                      </span>
+                    )}
+                  </NavLink>
+                </li>
+              )}
+
               {isStaff && (
                 <li>
                   <NavLink
@@ -368,6 +390,14 @@ export default function Navbar() {
                               onClick={closeMenu}
                             >
                               My Favorites
+                            </Link>
+
+                            <Link
+                              to="/messages"
+                              className="navbar-profile__item"
+                              onClick={closeMenu}
+                            >
+                              Messages
                             </Link>
 
                             <div className="navbar-profile__divider" />

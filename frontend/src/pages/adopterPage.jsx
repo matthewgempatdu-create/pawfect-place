@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { PawIcon } from "../components/iconsComponent";
 import TextAreaField from "../components/textAreaComponent";
 import FavoriteButton, { useFavorites } from "../components/favoriteButtonComponent";
+import Conversation from "../components/conversationComponent";
 import { fetchPublicAnimals, fetchPublicAnimal } from "../services/publicAnimalService";
 import {
   EMPTY_APPLICATION,
@@ -345,7 +346,7 @@ function AdoptAction({ animal }) {
         );
         setExisting(match || null);
       })
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => {
         if (active) setChecked(true);
       });
@@ -557,6 +558,13 @@ export function AnimalDetail() {
 
           <div className="detail__actions">
             <AdoptAction animal={animal} />
+
+            {favorites.isAdopter && (
+              <Conversation
+                animalId={animal.id}
+                animalName={animal.name}
+              />
+            )}
           </div>
         </div>
       </div>
@@ -802,9 +810,8 @@ function ApplicationProgress({ status }) {
 
   return (
     <div
-      className={`application-progress ${
-        isRejected ? "application-progress--rejected" : ""
-      } ${isApproved ? "application-progress--approved" : ""}`}
+      className={`application-progress ${isRejected ? "application-progress--rejected" : ""
+        } ${isApproved ? "application-progress--approved" : ""}`}
       aria-label={`Application progress: ${status}`}
     >
       <ol className="application-progress__steps">

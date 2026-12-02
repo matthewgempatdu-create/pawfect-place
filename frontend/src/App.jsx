@@ -22,6 +22,7 @@ import { AdminDashboard } from "./pages/adminDashboardPage";
 import { AdopterDashboard } from "./pages/adopterDashboardPage";
 import { AdopterProfile } from "./pages/profilePage";
 import Favorites from "./pages/favoritesPage";
+import MessagesPage from "./pages/messagePage";
 import ComingSoon from "./pages/upcomingPage";
 import PublicLayout from "./layouts/publicLayout";
 import AdminLayout from "./layouts/adminLayout";
@@ -44,6 +45,7 @@ function App() {
             <Route path="/animals/:id/apply" element={<AnimalApply />} />
             <Route path="/my-applications" element={<MyApplications />} />
             <Route path="/favorites" element={<Favorites />} />
+            <Route path="/messages" element={<MessagesPage />} />
           </Route>
         </Route>
 
@@ -73,6 +75,7 @@ function App() {
               path="/admin/applications/:id"
               element={<AdminApplicationDetail />}
             />
+            <Route path="/admin/messages" element={<MessagesPage />} />
             <Route
               path="/admin/medical-records"
               element={<AdminMedicalRecords />}

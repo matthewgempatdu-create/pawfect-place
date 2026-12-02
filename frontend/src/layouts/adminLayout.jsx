@@ -11,11 +11,30 @@ import {
 } from "../components/iconsComponent";
 import { apiRequest } from "../services/apiService";
 import { getSession, clearSession } from "../services/sessionService";
+import { useUnreadMessages } from "../services/messageService";
+
+function MessageIcon({ className }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+    </svg>
+  );
+}
 
 const NAV_ITEMS = [
   { to: "/admin", label: "Dashboard", Icon: GridIcon, end: true },
   { to: "/admin/animals", label: "Animals", Icon: PawIcon },
   { to: "/admin/applications", label: "Applications", Icon: ClipboardIcon },
+  { to: "/admin/messages", label: "Messages", Icon: MessageIcon },
   { to: "/admin/medical-records", label: "Medical Records", Icon: MedicalIcon },
 ];
 
@@ -247,6 +266,7 @@ export default function AdminLayout() {
   const [open, setOpen] = useState(false);
   const [confirmingLogout, setConfirmingLogout] = useState(false);
   const session = getSession();
+  const unreadMessages = useUnreadMessages(true);
 
   const closeMenu = () => setOpen(false);
 
@@ -280,6 +300,14 @@ export default function AdminLayout() {
                 >
                   <Icon className="admin-nav__icon" />
                   <span>{label}</span>
+                  {to === "/admin/messages" && unreadMessages > 0 && (
+                    <span
+                      className="nav-badge"
+                      aria-label={`${unreadMessages} unread messages`}
+                    >
+                      {unreadMessages > 9 ? "9+" : unreadMessages}
+                    </span>
+                  )}
                 </NavLink>
               </li>
             ))}
