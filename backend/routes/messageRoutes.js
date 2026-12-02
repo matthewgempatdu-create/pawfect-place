@@ -357,6 +357,32 @@ router.post(
       await pool.query("UPDATE conversations SET last_message_at = NOW(3) WHERE conversation_id = ?", [
         conversationId,
       ]);
+
+      // Notify staff/admins through the bell. One notification per conversation
+      // until staff read it: only the first unread adopter message creates one.
+      try {
+        const [[{ unread }]] = await pool.query(
+          `SELECT COUNT(*) AS unread
+           FROM messages
+           WHERE conversation_id = ? AND sender_type = 'adopter' AND read_at IS NULL`,
+          [conversationId]
+        );
+
+        if (Number(unread) === 1) {
+          await pool.query(
+            `INSERT INTO notifications (type, message, application_id, conversation_id)
+             VALUES ('message_received', ?, ?, ?)`,
+            [
+              `New message from ${conversation.adopterName}.`,
+              conversation.applicationId,
+              conversationId,
+            ]
+          );
+        }
+      } catch (error) {
+        // The message is already saved, so don't fail the request over the bell.
+        console.error("Could not create staff message notification:", error);
+      }
     }
 
     const [rows] = await pool.query(

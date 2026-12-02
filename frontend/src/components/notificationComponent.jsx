@@ -10,6 +10,7 @@ const DOT_TONES = {
   application_under_review: "info",
   application_approved: "good",
   application_rejected: "alert",
+  message_received: "info",
 };
 
 function BellIcon({ className }) {
@@ -59,6 +60,7 @@ export default function NotificationBell({
   linkTo,
   footerLabel,
   itemLinkBase,
+  messagesLink,
 }) {
   const wrapperRef = useRef(null);
   const [open, setOpen] = useState(false);
@@ -147,10 +149,15 @@ export default function NotificationBell({
     }
   };
 
-  const itemLink = (item) =>
-    itemLinkBase && item.applicationId
+  const itemLink = (item) => {
+    if (item.type === "message_received" && messagesLink) {
+      return messagesLink;
+    }
+
+    return itemLinkBase && item.applicationId
       ? `${itemLinkBase}/${item.applicationId}`
       : linkTo;
+  };
 
   return (
     <div className="bell" ref={wrapperRef}>
