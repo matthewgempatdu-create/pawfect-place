@@ -24,6 +24,24 @@ const STATUS_MESSAGES = {
   Withdrawn: "You withdrew this application.",
 };
 
+const PROGRESS_STEPS = [
+  {
+    key: "submitted",
+    title: "Submitted",
+    description: "Application received",
+  },
+  {
+    key: "review",
+    title: "Under Review",
+    description: "Shelter is reviewing",
+  },
+  {
+    key: "decision",
+    title: "Decision",
+    description: "Final application result",
+  },
+];
+
 function formatDate(value) {
   if (!value) return "";
   return new Date(`${value}T00:00:00`).toLocaleDateString("en-US", {
@@ -705,6 +723,111 @@ export function AnimalApply() {
   );
 }
 
+/* ================================
+   APPLICATION PROGRESS TRACKER
+================================ */
+
+function ApplicationProgress({ status }) {
+  if (status === "Withdrawn") {
+    return (
+      <div className="application-progress application-progress--withdrawn">
+        <div className="application-progress__cancel-icon" aria-hidden="true">
+          ×
+        </div>
+        <div>
+          <strong>Application withdrawn</strong>
+          <p>
+            This application has been withdrawn and will no longer move through the review process.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const currentStep =
+    status === "Submitted" ? 0 : status === "Under Review" ? 1 : 2;
+
+  const isRejected = status === "Rejected";
+  const isApproved = status === "Approved";
+
+  return (
+    <div
+      className={`application-progress ${
+        isRejected ? "application-progress--rejected" : ""
+      } ${isApproved ? "application-progress--approved" : ""}`}
+      aria-label={`Application progress: ${status}`}
+    >
+      <ol className="application-progress__steps">
+        {PROGRESS_STEPS.map((step, index) => {
+          const completed = index < currentStep;
+          const active = index === currentStep;
+          const decisionState =
+            index === 2 && (isApproved || isRejected);
+
+          let stateClass = "";
+          if (completed) stateClass = "is-complete";
+          if (active) stateClass = "is-active";
+          if (decisionState && isApproved) stateClass = "is-approved";
+          if (decisionState && isRejected) stateClass = "is-rejected";
+
+          return (
+            <li
+              key={step.key}
+              className={`application-progress__step ${stateClass}`}
+              aria-current={active || decisionState ? "step" : undefined}
+            >
+              <span className="application-progress__marker" aria-hidden="true">
+                {completed ? "✓" : decisionState ? (isApproved ? "✓" : "×") : index + 1}
+              </span>
+              <span className="application-progress__label">
+                <strong>
+                  {decisionState && isApproved
+                    ? "Approved"
+                    : decisionState && isRejected
+                      ? "Rejected"
+                      : step.title}
+                </strong>
+                <small>
+                  {decisionState && isApproved
+                    ? "Application accepted"
+                    : decisionState && isRejected
+                      ? "Application not approved"
+                      : step.description}
+                </small>
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+
+      {status === "Submitted" && (
+        <p className="application-progress__hint">
+          Your application is in the queue and waiting for the shelter team to review it.
+        </p>
+      )}
+
+      {status === "Under Review" && (
+        <p className="application-progress__hint">
+          The shelter team is currently checking your application. Please wait for an update.
+        </p>
+      )}
+
+      {isApproved && (
+        <p className="application-progress__hint">
+          Your application has been approved! The shelter will contact you about the next steps.
+        </p>
+      )}
+
+      {isRejected && (
+        <p className="application-progress__hint">
+          The shelter has made a decision on this application. You can contact the shelter if you
+          have questions.
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function MyApplications() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -811,7 +934,9 @@ export function MyApplications() {
                   <div className="application-card__summary">
                     <h2 className="application-card__name">
                       {viewable ? (
-                        <Link to={`/animals/${application.animalId}`}>{application.animalName}</Link>
+                        <Link to={`/animals/${application.animalId}`}>
+                          {application.animalName}
+                        </Link>
                       ) : (
                         application.animalName
                       )}
@@ -832,6 +957,8 @@ export function MyApplications() {
                 <p className="application-card__status-text">
                   {STATUS_MESSAGES[application.status]}
                 </p>
+
+                <ApplicationProgress status={application.status} />
 
                 <details className="application-card__details">
                   <summary>View your answers</summary>

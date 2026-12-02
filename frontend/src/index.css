@@ -3356,6 +3356,156 @@ img {
 }
 
 /* ================================
+ APPLICATION PROGRESS TRACKER
+================================ */
+
+.application-progress {
+  margin: 1.25rem 0;
+  padding: 1.25rem 1.4rem;
+  background: var(--cloud-cream);
+  border-radius: 18px;
+}
+
+.application-progress__steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.application-progress__step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+  text-align: center;
+}
+
+.application-progress__step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 1.05rem;
+  left: calc(50% + 1.3rem);
+  width: calc(100% - 1.9rem);
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(149, 118, 98, 0.25);
+}
+
+.application-progress__marker {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 2px solid rgba(149, 118, 98, 0.35);
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--clay);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.application-progress__label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.application-progress__label strong {
+  font-size: 0.9rem;
+}
+
+.application-progress__label small {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  opacity: 0.7;
+}
+
+.application-progress__step.is-complete .application-progress__marker {
+  border-color: var(--clove);
+  background: var(--clove);
+  color: var(--cloud-cream);
+}
+
+.application-progress__step.is-complete:not(:last-child)::after {
+  background: var(--clove);
+}
+
+.application-progress__step.is-active .application-progress__marker {
+  border-color: var(--morning-breeze);
+  background: var(--cloud-blue);
+  color: var(--clove);
+  box-shadow: 0 0 0 4px rgba(168, 198, 231, 0.25);
+}
+
+.application-progress--approved .application-progress__step.is-approved .application-progress__marker {
+  border-color: var(--clove);
+  background: var(--clove);
+  color: var(--cloud-cream);
+}
+
+.application-progress--rejected .application-progress__step.is-rejected .application-progress__marker {
+  border-color: var(--error);
+  background: var(--error);
+  color: #ffffff;
+}
+
+.application-progress--rejected .application-progress__step.is-rejected .application-progress__label strong {
+  color: var(--error);
+}
+
+.application-progress__hint {
+  margin: 1.1rem 0 0;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(83, 68, 61, 0.12);
+  font-size: 0.88rem;
+  line-height: 1.55;
+  opacity: 0.85;
+}
+
+.application-progress--withdrawn {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  background: rgba(149, 118, 98, 0.12);
+}
+
+.application-progress__cancel-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  background: var(--clay);
+  color: #ffffff;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.application-progress--withdrawn strong {
+  display: block;
+  margin-bottom: 0.2rem;
+}
+
+.application-progress--withdrawn p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  opacity: 0.8;
+}
+
+/* ================================
    RESPONSIVE DESIGN
 ================================ */
 
@@ -3660,5 +3810,41 @@ img {
 
   .profile-save-actions {
     justify-content: stretch;
+  }
+}
+
+
+/* Progress tracker on small phones */
+@media (max-width: 480px) {
+  .application-progress {
+    padding: 1rem 0.65rem;
+  }
+
+  .application-progress__steps {
+    gap: 0.25rem;
+  }
+
+  .application-progress__step {
+    gap: 0.5rem;
+  }
+
+  .application-progress__step:not(:last-child)::after {
+    top: 0.9rem;
+    left: calc(50% + 1rem);
+    width: calc(100% - 1.4rem);
+  }
+
+  .application-progress__marker {
+    width: 1.9rem;
+    height: 1.9rem;
+    font-size: 0.8rem;
+  }
+
+  .application-progress__label strong {
+    font-size: 0.78rem;
+  }
+
+  .application-progress__label small {
+    font-size: 0.68rem;
   }
 }

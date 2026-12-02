@@ -1,4 +1,3 @@
-
 const TOKEN_KEY = "pawfect_token";
 const USER_KEY = "pawfect_user";
 
