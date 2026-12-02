@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { PawIcon } from "../components/iconsComponent";
 import TextAreaField from "../components/textAreaComponent";
+import FavoriteButton, { useFavorites } from "../components/favoriteButtonComponent";
 import { fetchPublicAnimals, fetchPublicAnimal } from "../services/publicAnimalService";
 import {
   EMPTY_APPLICATION,
@@ -131,7 +132,13 @@ function ConfirmDialog({
   );
 }
 
-export function AnimalCard({ animal }) {
+export function AnimalCard({
+  animal,
+  showFavorite = false,
+  isFavorite = false,
+  favoriteBusy = false,
+  onToggleFavorite,
+}) {
   return (
     <li className="animal-card animal-card--link">
       <Link to={`/animals/${animal.id}`} className="animal-card__link">
@@ -156,6 +163,16 @@ export function AnimalCard({ animal }) {
           </p>
         </div>
       </Link>
+
+      {showFavorite && (
+        <FavoriteButton
+          className="animal-card__favorite"
+          name={animal.name}
+          active={isFavorite}
+          busy={favoriteBusy}
+          onClick={() => onToggleFavorite(animal.id)}
+        />
+      )}
     </li>
   );
 }
@@ -167,6 +184,7 @@ export function Animals() {
   const [search, setSearch] = useState("");
   const [speciesFilter, setSpeciesFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+  const favorites = useFavorites();
 
   const loadAnimals = useCallback(async () => {
     try {
@@ -211,6 +229,12 @@ export function Animals() {
       <p className="page-subtitle">
         Meet the rescued animals looking for a loving home. Click a card to learn more.
       </p>
+
+      {favorites.error && (
+        <div className="notice notice--error flash" role="alert">
+          {favorites.error}
+        </div>
+      )}
 
       {loading && <p className="status-text">Loading animals...</p>}
 
@@ -285,7 +309,14 @@ export function Animals() {
           ) : (
             <ul className="animal-grid">
               {visibleAnimals.map((animal) => (
-                <AnimalCard key={animal.id} animal={animal} />
+                <AnimalCard
+                  key={animal.id}
+                  animal={animal}
+                  showFavorite={favorites.isAdopter}
+                  isFavorite={favorites.isFavorite(animal.id)}
+                  favoriteBusy={favorites.isBusy(animal.id)}
+                  onToggleFavorite={favorites.toggleFavorite}
+                />
               ))}
             </ul>
           )}
@@ -380,6 +411,7 @@ export function AnimalDetail() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selected, setSelected] = useState(0);
+  const favorites = useFavorites();
 
   useEffect(() => {
     let active = true;
@@ -475,7 +507,25 @@ export function AnimalDetail() {
         </div>
 
         <div className="detail__info panel">
-          <h1 className="page-title">{animal.name}</h1>
+          <div className="detail__title-row">
+            <h1 className="page-title">{animal.name}</h1>
+
+            {favorites.isAdopter && (
+              <FavoriteButton
+                name={animal.name}
+                active={favorites.isFavorite(animal.id)}
+                busy={favorites.isBusy(animal.id)}
+                onClick={() => favorites.toggleFavorite(animal.id)}
+              />
+            )}
+          </div>
+
+          {favorites.error && (
+            <div className="notice notice--error" role="alert">
+              {favorites.error}
+            </div>
+          )}
+
           <p className="detail__meta">
             {[animal.species, animal.breed].filter(Boolean).join(" · ")}
           </p>

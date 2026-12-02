@@ -267,6 +267,18 @@ export default function Navbar() {
                 </li>
               )}
 
+              {role === "adopter" && (
+                <li>
+                  <NavLink
+                    to="/favorites"
+                    className={linkClass}
+                    onClick={closeMenu}
+                  >
+                    Favorites
+                  </NavLink>
+                </li>
+              )}
+
               {isStaff && (
                 <li>
                   <NavLink
@@ -348,6 +360,14 @@ export default function Navbar() {
                               onClick={closeMenu}
                             >
                               My Applications
+                            </Link>
+
+                            <Link
+                              to="/favorites"
+                              className="navbar-profile__item"
+                              onClick={closeMenu}
+                            >
+                              My Favorites
                             </Link>
 
                             <div className="navbar-profile__divider" />

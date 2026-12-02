@@ -17,6 +17,7 @@ const dashboardRoutes = require("./routes/dashboardRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
 const applicationRoutes = require("./routes/applicationRoutes");
 const profileRoutes = require("./routes/profileRoutes");
+const favoriteRoutes = require("./routes/favoriteRoutes");
 
 if (!process.env.JWT_SECRET) {
   console.error("JWT_SECRET is missing in your .env file.");
@@ -80,6 +81,7 @@ app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/applications", applicationRoutes);
 app.use("/api/profile", profileRoutes);
+app.use("/api/favorites", favoriteRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ message: "Route not found." });

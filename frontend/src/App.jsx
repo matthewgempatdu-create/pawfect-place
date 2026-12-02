@@ -21,6 +21,7 @@ import {
 import { AdminDashboard } from "./pages/adminDashboardPage";
 import { AdopterDashboard } from "./pages/adopterDashboardPage";
 import { AdopterProfile } from "./pages/profilePage";
+import Favorites from "./pages/favoritesPage";
 import ComingSoon from "./pages/upcomingPage";
 import PublicLayout from "./layouts/publicLayout";
 import AdminLayout from "./layouts/adminLayout";
@@ -42,6 +43,7 @@ function App() {
             <Route path="/profile" element={<AdopterProfile />} />
             <Route path="/animals/:id/apply" element={<AnimalApply />} />
             <Route path="/my-applications" element={<MyApplications />} />
+            <Route path="/favorites" element={<Favorites />} />
           </Route>
         </Route>
 
