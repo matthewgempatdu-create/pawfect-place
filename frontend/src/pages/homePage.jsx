@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import HeroBanner from "../components/heroBannerComponent";
 import { PawIcon } from "../components/iconsComponent";
 import { AnimalCard } from "./adopterPage";
 import { fetchPublicAnimals } from "../services/publicAnimalService";
@@ -32,28 +33,34 @@ export default function Home() {
 
   return (
     <>
-      <section className="hero">
-        <PawIcon className="hero__paw hero__paw--one" />
-        <PawIcon className="hero__paw hero__paw--two" />
+      <div className="home-hero">
+        <div className="home-hero__card">
+          <HeroBanner />
 
-        <div className="hero__inner">
-          <h1 className="hero__title">Every tail deserves a pawfect place.</h1>
-          <p className="hero__text">
-            Meet the rescued animals waiting for a loving home, and start your adoption journey
-            with Pawfect Place.
-          </p>
-          <div className="hero__actions">
-            <Link to="/animals" className="btn btn--dark">
-              Meet our animals
-            </Link>
-            {!session && (
-              <Link to="/login" className="btn btn--primary">
-                Log in or sign up
-              </Link>
-            )}
-          </div>
+          <section className="hero">
+            <PawIcon className="hero__paw hero__paw--one" />
+            <PawIcon className="hero__paw hero__paw--two" />
+
+            <div className="hero__inner">
+              <h1 className="hero__title">Every tail deserves a pawfect place.</h1>
+              <p className="hero__text">
+                Meet the rescued animals waiting for a loving home, and start your adoption
+                journey with Pawfect Place.
+              </p>
+              <div className="hero__actions">
+                <Link to="/animals" className="btn btn--dark">
+                  Meet our animals
+                </Link>
+                {!session && (
+                  <Link to="/login" className="btn btn--primary">
+                    Log in or sign up
+                  </Link>
+                )}
+              </div>
+            </div>
+          </section>
         </div>
-      </section>
+      </div>
 
       <section className="page-section">
         <div className="section-header">

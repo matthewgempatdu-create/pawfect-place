@@ -5525,3 +5525,92 @@ img {
     margin-top: 10mm;
   }
 }
+
+/* ================================
+   HERO BANNER IMAGE
+================================ */
+
+.hero-banner {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem;
+}
+
+.hero-banner__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 851 / 315;
+  object-fit: cover;
+  border-radius: 24px;
+  box-shadow: 0 12px 32px rgba(83, 68, 61, 0.15);
+}
+
+/* Dashboards already have page padding */
+.page-section .hero-banner {
+  max-width: none;
+  padding: 0 0 1.75rem;
+}
+
+@media (max-width: 480px) {
+  .hero-banner__img {
+    border-radius: 14px;
+  }
+}
+/* ================================
+   HOME: COMBINED BANNER AND HERO
+================================ */
+
+.home-hero {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 0;
+}
+
+.home-hero__card {
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--buttercup-sky);
+  box-shadow: 0 16px 40px rgba(83, 68, 61, 0.16);
+}
+
+/* Remove the banner's own spacing, corners and shadow */
+.home-hero .hero-banner {
+  max-width: none;
+  padding: 0;
+}
+
+.home-hero .hero-banner__img {
+  display: block;
+  width: 100%;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.home-hero .hero {
+  padding: 2.5rem 1.25rem 3rem;
+  border-top: 6px solid var(--sunwashed);
+}
+
+.home-hero .hero__title {
+  font-size: clamp(1.8rem, 4vw, 2.75rem);
+}
+
+.home-hero .hero__text {
+  margin-bottom: 1.5rem;
+}
+
+@media (max-width: 480px) {
+  .home-hero {
+    padding: 1rem 0.75rem 0;
+  }
+
+  .home-hero__card {
+    border-radius: 18px;
+  }
+
+  .home-hero .hero {
+    padding: 1.75rem 1rem 2rem;
+  }
+}

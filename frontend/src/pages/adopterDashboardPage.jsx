@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import HeroBanner from "../components/heroBannerComponent";
 import { PawIcon } from "../components/iconsComponent";
 import { apiRequest, photoUrl } from "../services/apiService";
 import { getSession } from "../services/sessionService";
@@ -125,6 +126,7 @@ export function AdopterDashboard() {
 
   const header = (
     <>
+      <HeroBanner />
       <h1 className="page-title">Dashboard</h1>
       <p className="page-subtitle">
         Welcome back, {displayName}! Here's where things stand.

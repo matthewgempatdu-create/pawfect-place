@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import HeroBanner from "../components/heroBannerComponent";
 
 const adoptionSteps = [
   {
@@ -113,6 +114,8 @@ const faqs = [
 export default function AdoptionGuide() {
   return (
     <main className="guide-page">
+      <HeroBanner />
+
       <section className="guide-hero">
         <div className="guide-hero__inner">
           <span className="guide-hero__eyebrow">
