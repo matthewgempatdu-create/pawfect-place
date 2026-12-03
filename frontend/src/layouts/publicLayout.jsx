@@ -8,6 +8,7 @@ import {
   PawIcon,
   ClipboardIcon,
   MenuIcon,
+  LogoutIcon,
 } from "../components/iconsComponent";
 import NotificationBell from "../components/notificationComponent";
 import {
@@ -69,11 +70,20 @@ function MessageIcon({ className }) {
   );
 }
 
+function UserIcon({ className }) {
+  return (
+    <StrokeIcon className={className}>
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+      <circle cx="12" cy="7" r="4" />
+    </StrokeIcon>
+  );
+}
+
 const NAV_ITEMS = [
   { to: "/", label: "Home", Icon: HomeIcon, end: true },
   { to: "/dashboard", label: "Dashboard", Icon: GridIcon },
-  { to: "/animals", label: "Animals", Icon: PawIcon },
   { to: "/adoption-guide", label: "Adoption Guide", Icon: BookIcon },
+  { to: "/animals", label: "Animals", Icon: PawIcon },
   { to: "/my-applications", label: "My Applications", Icon: ClipboardIcon },
   { to: "/favorites", label: "Favorites", Icon: HeartIcon },
   { to: "/messages", label: "Messages", Icon: MessageIcon },
@@ -284,7 +294,8 @@ function AdopterShell({ session }) {
               {profileMenuOpen && (
                 <div className="navbar-profile__dropdown">
                   <Link to="/profile" className="navbar-profile__item" onClick={closeMenu}>
-                    My Profile
+                    <UserIcon className="navbar-profile__icon" />
+                    <span>My Profile</span>
                   </Link>
 
                   <div className="navbar-profile__divider" />
@@ -294,7 +305,8 @@ function AdopterShell({ session }) {
                     className="navbar-profile__item navbar-profile__logout"
                     onClick={askLogout}
                   >
-                    Log out
+                    <LogoutIcon className="navbar-profile__icon" />
+                    <span>Log out</span>
                   </button>
                 </div>
               )}

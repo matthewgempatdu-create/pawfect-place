@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import Footer from "../components/footerComponent";
 import logo from "../assets/logo.png";
 import {
   GridIcon,
@@ -200,6 +201,8 @@ export default function AdminLayout() {
         <main className="admin-content">
           <Outlet />
         </main>
+
+        <Footer />
       </div>
 
       {confirmingLogout && (
