@@ -18,6 +18,8 @@ dist-ssr/
 # Uploaded files
 uploads/
 **/uploads/
+private_uploads/
+**/private_uploads/
 
 # Logs
 *.log

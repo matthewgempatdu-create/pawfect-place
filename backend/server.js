@@ -1,3 +1,4 @@
+
 require("dotenv").config();
 
 const path = require("path");
@@ -28,13 +29,20 @@ if (!process.env.JWT_SECRET) {
 
 const app = express();
 
+// Use Railway's persistent volume when deployed.
+// Fall back to the backend folder during local development.
+const STORAGE_ROOT =
+  process.env.RAILWAY_VOLUME_MOUNT_PATH || __dirname;
+
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
   skipSuccessfulRequests: true,
   standardHeaders: "draft-7",
   legacyHeaders: false,
-  message: { message: "Too many failed login attempts. Please wait 15 minutes and try again." },
+  message: {
+    message: "Too many failed login attempts. Please wait 15 minutes and try again.",
+  },
 });
 
 const registerLimiter = rateLimit({
@@ -42,7 +50,9 @@ const registerLimiter = rateLimit({
   limit: 10,
   standardHeaders: "draft-7",
   legacyHeaders: false,
-  message: { message: "Too many sign-up attempts from this connection. Please try again later." },
+  message: {
+    message: "Too many sign-up attempts from this connection. Please try again later.",
+  },
 });
 
 const apiLimiter = rateLimit({
@@ -50,13 +60,20 @@ const apiLimiter = rateLimit({
   limit: 300,
   standardHeaders: "draft-7",
   legacyHeaders: false,
-  message: { message: "Too many requests. Please slow down and try again in a moment." },
+  message: {
+    message: "Too many requests. Please slow down and try again in a moment.",
+  },
 });
 
 app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
 app.use(cors({ origin: process.env.CLIENT_URL }));
 app.use(express.json());
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+
+// Serve public animal photos from the persistent storage location.
+app.use(
+  "/uploads",
+  express.static(path.join(STORAGE_ROOT, "uploads"))
+);
 
 app.get("/api/health", async (req, res) => {
   try {

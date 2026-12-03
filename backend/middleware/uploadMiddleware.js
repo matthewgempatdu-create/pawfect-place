@@ -1,9 +1,16 @@
+
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const multer = require("multer");
 
-const UPLOAD_DIR = path.join(__dirname, "..", "uploads", "animals");
+// Use Railway's persistent volume when deployed.
+// Fall back to the backend folder during local development.
+const STORAGE_ROOT =
+  process.env.RAILWAY_VOLUME_MOUNT_PATH || path.join(__dirname, "..");
+
+const UPLOAD_DIR = path.join(STORAGE_ROOT, "uploads", "animals");
+
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
 const EXTENSIONS = {
@@ -11,12 +18,14 @@ const EXTENSIONS = {
   "image/png": ".png",
   "image/webp": ".webp",
 };
+
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const MAX_FILES = 8;
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, UPLOAD_DIR),
-  filename: (req, file, cb) => cb(null, `${crypto.randomUUID()}${EXTENSIONS[file.mimetype]}`),
+  filename: (req, file, cb) =>
+    cb(null, `${crypto.randomUUID()}${EXTENSIONS[file.mimetype]}`),
 });
 
 const upload = multer({
@@ -33,14 +42,26 @@ function uploadPhotos(req, res, next) {
     if (!error) return next();
 
     if (error.code === "LIMIT_FILE_SIZE") {
-      return res.status(400).json({ message: "Each photo must be 5 MB or smaller." });
+      return res.status(400).json({
+        message: "Each photo must be 5 MB or smaller.",
+      });
     }
-    if (error.code === "LIMIT_FILE_COUNT" || error.code === "LIMIT_UNEXPECTED_FILE") {
-      return res.status(400).json({ message: `You can upload up to ${MAX_FILES} photos.` });
+
+    if (
+      error.code === "LIMIT_FILE_COUNT" ||
+      error.code === "LIMIT_UNEXPECTED_FILE"
+    ) {
+      return res.status(400).json({
+        message: `You can upload up to ${MAX_FILES} photos.`,
+      });
     }
+
     if (error.message === "INVALID_TYPE") {
-      return res.status(400).json({ message: "Only JPG, PNG, or WEBP images are allowed." });
+      return res.status(400).json({
+        message: "Only JPG, PNG, or WEBP images are allowed.",
+      });
     }
+
     next(error);
   });
 }
@@ -50,9 +71,26 @@ function removeFiles(files = []) {
 }
 
 function removeStoredPhoto(photoPath) {
-  const fullPath = path.resolve(__dirname, "..", photoPath);
-  if (!fullPath.startsWith(UPLOAD_DIR)) return;
+  if (!photoPath) return;
+
+  const fullPath = path.resolve(STORAGE_ROOT, photoPath);
+  const relativePath = path.relative(UPLOAD_DIR, fullPath);
+
+  // Prevent deleting files outside the animal upload directory.
+  if (
+    !relativePath ||
+    relativePath === ".." ||
+    relativePath.startsWith(`..${path.sep}`) ||
+    path.isAbsolute(relativePath)
+  ) {
+    return;
+  }
+
   fs.unlink(fullPath, () => {});
 }
 
-module.exports = { uploadPhotos, removeFiles, removeStoredPhoto };
+module.exports = {
+  uploadPhotos,
+  removeFiles,
+  removeStoredPhoto,
+};

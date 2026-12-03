@@ -68,9 +68,11 @@ const PROFILE_SELECT = `
   WHERE adopter_id = ?
 `;
 
+const STORAGE_ROOT =
+  process.env.RAILWAY_VOLUME_MOUNT_PATH || path.join(__dirname, "..");
+
 const PROFILE_UPLOAD_DIR = path.join(
-  __dirname,
-  "..",
+  STORAGE_ROOT,
   "private_uploads",
   "profiles"
 );
