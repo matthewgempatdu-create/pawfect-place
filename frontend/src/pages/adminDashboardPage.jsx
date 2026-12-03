@@ -267,21 +267,6 @@ export function AdminDashboard() {
 
           <div className="dashboard-col">
             <section className="panel">
-              <h2 className="panel__title">Quick actions</h2>
-              <div className="quick-actions">
-                <Link to="/admin/animals/new" className="btn btn--primary btn--small">
-                  Add animal
-                </Link>
-                <Link to="/admin/medical-records/new" className="btn btn--ghost btn--small">
-                  Log medical record
-                </Link>
-                <Link to="/admin/applications" className="btn btn--ghost btn--small">
-                  Review applications
-                </Link>
-              </div>
-            </section>
-
-            <section className="panel">
               <div className="panel__head">
                 <h2 className="panel__title">Upcoming checkups</h2>
                 <Link to="/admin/medical-records" className="link-button">
