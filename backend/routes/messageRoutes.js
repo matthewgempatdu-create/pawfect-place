@@ -7,8 +7,6 @@ const router = express.Router();
 const MAX_LENGTH = 2000;
 const MESSAGE_LIMIT = 500;
 
-// Every route needs a logged-in adopter, staff, or admin.
-// The user id and role come from the verified JWT, never from the request.
 router.use(verifyToken, requireRole("adopter", "admin", "staff"));
 
 function wrap(handler) {
@@ -43,9 +41,6 @@ function viewerType(user) {
 function incomingType(user) {
   return user.role === "adopter" ? "staff" : "adopter";
 }
-
-// Returns the conversation only if this user is allowed to see it.
-// Adopters: only their own. Staff and admins: shared inbox.
 async function findConversation(conversationId, user) {
   const params = [conversationId];
   let ownerFilter = "";
@@ -87,7 +82,6 @@ function presentConversation(row, user) {
     applicationStatus: row.applicationStatus,
   };
 
-  // Adopter details are only for staff.
   if (user.role !== "adopter") {
     conversation.adopter = {
       id: row.adopterId,
@@ -186,7 +180,6 @@ router.get(
   })
 );
 
-// Adopters start (or reopen) a conversation. Staff reply to existing ones.
 router.post(
   "/conversations",
   requireRole("adopter"),
@@ -331,7 +324,6 @@ router.post(
         [req.user.id, conversationId]
       );
 
-      // One unread notification per conversation, not one per message.
       await pool.query(
         `INSERT INTO adopter_notifications (adopter_id, type, message, conversation_id)
          SELECT ?, 'message_received', ?, ?
@@ -358,8 +350,6 @@ router.post(
         conversationId,
       ]);
 
-      // Notify staff/admins through the bell. One notification per conversation
-      // until staff read it: only the first unread adopter message creates one.
       try {
         const [[{ unread }]] = await pool.query(
           `SELECT COUNT(*) AS unread
@@ -380,7 +370,6 @@ router.post(
           );
         }
       } catch (error) {
-        // The message is already saved, so don't fail the request over the bell.
         console.error("Could not create staff message notification:", error);
       }
     }

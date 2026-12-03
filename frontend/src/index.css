@@ -34,10 +34,6 @@ img {
   max-width: 100%;
 }
 
-/* ================================
-   LOGIN PAGE
-================================ */
-
 .login-page {
   --tab-bg: var(--sunwashed);
   --focus: var(--clay);
@@ -232,10 +228,6 @@ img {
   font-size: 0.9rem;
 }
 
-/* ================================
-   FORM FIELDS
-================================ */
-
 .field {
   display: flex;
   flex-direction: column;
@@ -369,10 +361,6 @@ img {
   text-decoration-thickness: 2px;
 }
 
-/* ================================
-   NOTICES AND BUTTONS
-================================ */
-
 .notice {
   padding: 0.85rem 1rem;
   border: 2px solid var(--sunwashed);
@@ -490,10 +478,6 @@ img {
   padding: 0.4rem 1rem;
   font-size: 0.9rem;
 }
-
-/* ================================
-   GENERAL LAYOUT
-================================ */
 
 .site-shell {
   min-height: 100vh;
@@ -681,10 +665,6 @@ img {
   opacity: 0.8;
 }
 
-/* ================================
-   NAVBAR PROFILE MENU
-================================ */
-
 .navbar-profile {
   position: relative;
 }
@@ -818,10 +798,6 @@ img {
   background: rgba(178, 59, 46, 0.08);
 }
 
-/* ================================
-   HERO AND PAGE HEADERS
-================================ */
-
 .hero {
   position: relative;
   overflow: hidden;
@@ -942,10 +918,6 @@ img {
   margin-bottom: 1.25rem;
 }
 
-/* ================================
-   PANELS AND EMPTY STATES
-================================ */
-
 .panel {
   margin-bottom: 1.5rem;
   padding: 1.75rem;
@@ -1017,10 +989,6 @@ img {
 .empty-state__text:last-child {
   margin-bottom: 0;
 }
-
-/* ================================
-   ADMIN LAYOUT
-================================ */
 
 .admin-shell {
   min-height: 100vh;
@@ -1200,10 +1168,6 @@ img {
   display: none;
 }
 
-/* ================================
-   NOTIFICATIONS
-================================ */
-
 .bell {
   position: relative;
   display: inline-flex;
@@ -1259,7 +1223,6 @@ img {
   line-height: 1;
 }
 
-/* Pinned to the right edge of the screen (navbar and admin topbar) */
 .bell__panel {
   position: fixed;
   top: 4.75rem;
@@ -1380,10 +1343,6 @@ img {
   background: var(--cloud-cream);
 }
 
-/* ================================
-   FORMS AND TOOLBARS
-================================ */
-
 .form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1413,10 +1372,6 @@ img {
   gap: 1rem;
   padding: 1.25rem 1.5rem;
 }
-
-/* ================================
-   ANIMAL CARDS
-================================ */
 
 .animal-grid {
   display: grid;
@@ -1514,10 +1469,6 @@ img {
   padding-top: 0.85rem;
 }
 
-/* ================================
-   BADGES
-================================ */
-
 .badge {
   display: inline-block;
   padding: 0.2rem 0.75rem;
@@ -1587,10 +1538,6 @@ img {
   background: var(--cloud-blue);
 }
 
-/* ================================
-   PHOTOS
-================================ */
-
 .photo-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
@@ -1650,10 +1597,6 @@ img {
   margin: 0;
 }
 
-/* ================================
-   DIALOGS
-================================ */
-
 .dialog-overlay {
   position: fixed;
   inset: 0;
@@ -1704,10 +1647,6 @@ img {
   gap: 0.75rem;
   margin-top: 1.25rem;
 }
-
-/* ================================
-   ANIMAL DETAILS
-================================ */
 
 .detail {
   display: grid;
@@ -1850,10 +1789,6 @@ img {
   margin-bottom: 0;
 }
 
-/* ================================
-   ADOPTION APPLICATION
-================================ */
-
 .apply {
   display: grid;
   grid-template-columns: 320px 1fr;
@@ -1899,10 +1834,6 @@ img {
   flex-direction: column;
   gap: 1.15rem;
 }
-
-/* ================================
-   APPLICATION LISTS
-================================ */
 
 .application-list {
   display: flex;
@@ -2119,10 +2050,6 @@ img {
   opacity: 0.75;
 }
 
-/* ================================
-   APPLICATION DETAILS
-================================ */
-
 .app-header {
   align-items: center;
 }
@@ -2230,10 +2157,6 @@ img {
   height: 100%;
   object-fit: cover;
 }
-
-/* ================================
-   DASHBOARD
-================================ */
 
 .stat-grid {
   display: grid;
@@ -2511,10 +2434,6 @@ img {
   background: rgba(168, 198, 231, 0.25);
 }
 
-/* ================================
-   CONTACT
-================================ */
-
 .contact-panel {
   margin-bottom: 0;
 }
@@ -2587,10 +2506,6 @@ img {
 .contact-item__value a:hover {
   text-decoration-thickness: 2px;
 }
-
-/* ================================
-   ADOPTER PROFILE PAGE
-================================ */
 
 .profile-page {
   display: flex;
@@ -2739,10 +2654,6 @@ img {
   margin-top: 18px;
 }
 
-/* ================================
-   ADOPTION GUIDE
-================================ */
-
 .guide-page {
   overflow-x: clip;
 }
@@ -2766,8 +2677,6 @@ img {
   letter-spacing: 0.07em;
   text-transform: uppercase;
 }
-
-/* ---------- Hero ---------- */
 
 .guide-hero {
   position: relative;
@@ -2871,8 +2780,6 @@ img {
   outline-offset: 2px;
 }
 
-/* ---------- Quick facts ---------- */
-
 .guide-facts-wrap {
   position: relative;
   z-index: 2;
@@ -2917,8 +2824,6 @@ img {
   opacity: 0.8;
 }
 
-/* ---------- Section headings ---------- */
-
 .guide-section {
   max-width: 1100px;
   margin: 0 auto;
@@ -2943,8 +2848,6 @@ img {
   margin: 0;
   line-height: 1.65;
 }
-
-/* ---------- Steps timeline ---------- */
 
 .guide-timeline {
   position: relative;
@@ -3022,8 +2925,6 @@ img {
   margin: 0;
   line-height: 1.65;
 }
-
-/* ---------- Requirements ---------- */
 
 .guide-requirements {
   padding: 4.5rem 1.25rem;
@@ -3115,8 +3016,6 @@ img {
   margin: 0;
 }
 
-/* ---------- FAQ ---------- */
-
 .guide-faq {
   max-width: 860px;
 }
@@ -3195,8 +3094,6 @@ img {
   line-height: 1.7;
 }
 
-/* ---------- Call to action ---------- */
-
 .guide-cta {
   padding: 0.5rem 1.25rem 4.5rem;
 }
@@ -3267,8 +3164,6 @@ img {
   justify-content: center;
   gap: 0.85rem;
 }
-
-/* ---------- Guide responsive ---------- */
 
 @media (max-width: 800px) {
   .guide-requirements__grid {
@@ -3387,10 +3282,6 @@ img {
     transition: none;
   }
 }
-
-/* ================================
-   APPLICATION PROGRESS TRACKER AND CERTIFICATE
-================================ */
 
 .application-progress {
   margin: 1.25rem 0;
@@ -3730,10 +3621,6 @@ img {
   }
 }
 
-/* ================================
-   FAVORITES
-================================ */
-
 .favorite-btn {
   display: inline-flex;
   align-items: center;
@@ -3822,10 +3709,6 @@ img {
     transform: none;
   }
 }
-
-/* ================================
-   MESSAGES
-================================ */
 
 .visually-hidden {
   position: absolute;
@@ -4233,10 +4116,6 @@ img {
   }
 }
 
-/* ================================
-   RESPONSIVE DESIGN
-================================ */
-
 @media (max-width: 1180px) {
   .navbar__menu {
     gap: 1rem;
@@ -4298,7 +4177,6 @@ img {
     border-top: 2px solid var(--cloud-cream);
   }
 
-  /* Profile menu inside the collapsed mobile menu */
   .navbar-profile {
     flex: 1;
     min-width: 0;
@@ -4485,7 +4363,6 @@ img {
     padding: 24px 16px 48px;
   }
 
-  /* Profile tablet layout */
   .profile-overview {
     align-items: flex-start;
     padding: 22px;
@@ -4559,7 +4436,6 @@ img {
     min-height: 4.65em;
   }
 
-  /* Profile mobile layout */
   .profile-overview {
     flex-direction: column;
     align-items: center;
@@ -4607,10 +4483,6 @@ img {
     font-size: 0.78rem;
   }
 }
-
-/* ================================
-   MEDICAL RECORDS PAGE
-================================ */
 
 .checkup-list {
   display: flex;
@@ -4764,10 +4636,6 @@ img {
   }
 }
 
-/* ================================
-   REPORTS
-================================ */
-
 .report-actions {
   display: flex;
   flex-wrap: wrap;
@@ -4833,8 +4701,6 @@ img {
 .report-body.is-loading {
   opacity: 0.55;
 }
-
-/* ---------- Sections ---------- */
 
 .report-section {
   margin-bottom: 0;
@@ -4947,8 +4813,6 @@ img {
   line-height: 1.55;
 }
 
-/* ---------- Summary cards ---------- */
-
 .report-section .stat-grid {
   gap: 1.25rem;
   margin-bottom: 0.5rem;
@@ -5014,8 +4878,6 @@ img {
   margin-top: 0.5rem;
 }
 
-/* ---------- Bars ---------- */
-
 .report-section .status-bars {
   gap: 1.1rem;
 }
@@ -5067,8 +4929,6 @@ img {
 .status-bar__fill--species {
   background: var(--morning-breeze);
 }
-
-/* ---------- Tables ---------- */
 
 .report-table-wrap {
   margin-top: 1rem;
@@ -5148,8 +5008,6 @@ img {
   }
 }
 
-/* ---------- Print ---------- */
-
 @page report {
   size: A4 portrait;
   margin: 12mm;
@@ -5218,10 +5076,6 @@ img {
   }
 }
 
-/* ================================
-   ADOPTER SIDEBAR LAYOUT
-================================ */
-
 .adopter-content {
   --focus: var(--morning-breeze);
   --focus-ring: rgba(127, 168, 214, 0.35);
@@ -5234,7 +5088,6 @@ img {
   margin-top: auto;
 }
 
-/* Profile name button + dropdown in the top bar */
 .admin-topbar__user--button {
   padding-right: 0.9rem;
   border: none;
@@ -5260,7 +5113,6 @@ img {
   outline-offset: 2px;
 }
 
-/* Keeps the dropdown floating under the name on small screens too */
 .admin-topbar .navbar-profile__dropdown {
   position: absolute;
   top: calc(100% + 0.6rem);
@@ -5278,10 +5130,6 @@ img {
 .admin-topbar .navbar-profile__divider {
   background: var(--cloud-cream);
 }
-
-/* ================================
-   FOOTER CONTACT INFO
-================================ */
 
 .footer__contact {
   max-width: 1180px;
@@ -5360,10 +5208,6 @@ img {
   }
 }
 
-/* ================================
-   PROFILE DROPDOWN ICONS
-================================ */
-
 .admin-topbar .navbar-profile__item {
   display: flex;
   align-items: center;
@@ -5375,10 +5219,6 @@ img {
   width: 1.2rem;
   height: 1.2rem;
 }
-
-/* ================================
-   CERTIFICATE REDESIGN
-================================ */
 
 .certificate-wrap {
   max-width: 940px;
@@ -5526,10 +5366,6 @@ img {
   }
 }
 
-/* ================================
-   HERO BANNER IMAGE
-================================ */
-
 .hero-banner {
   width: 100%;
   max-width: 1100px;
@@ -5547,7 +5383,6 @@ img {
   box-shadow: 0 12px 32px rgba(83, 68, 61, 0.15);
 }
 
-/* Dashboards already have page padding */
 .page-section .hero-banner {
   max-width: none;
   padding: 0 0 1.75rem;
@@ -5558,9 +5393,6 @@ img {
     border-radius: 14px;
   }
 }
-/* ================================
-   HOME: COMBINED BANNER AND HERO
-================================ */
 
 .home-hero {
   max-width: 1100px;
@@ -5575,7 +5407,6 @@ img {
   box-shadow: 0 16px 40px rgba(83, 68, 61, 0.16);
 }
 
-/* Remove the banner's own spacing, corners and shadow */
 .home-hero .hero-banner {
   max-width: none;
   padding: 0;
@@ -5614,10 +5445,6 @@ img {
     padding: 1.75rem 1rem 2rem;
   }
 }
-
-/* ================================
-   ADOPTION GUIDE FIXES
-================================ */
 
 .guide-hero__eyebrow,
 .guide-section__eyebrow,

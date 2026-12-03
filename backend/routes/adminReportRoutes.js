@@ -58,7 +58,7 @@ function resolveRange(period, startInput, endInput) {
   }
 
   if (period === "week") {
-    const offset = (now.getDay() + 6) % 7; // Monday is the first day
+    const offset = (now.getDay() + 6) % 7;
     return {
       start: toDateString(new Date(year, month, day - offset)),
       end: toDateString(new Date(year, month, day - offset + 6)),

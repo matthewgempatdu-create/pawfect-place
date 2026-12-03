@@ -126,7 +126,6 @@ export function AdminReports() {
   const rangeError = period === "custom" ? validateCustomRange(customStart, customEnd) : "";
   const requestKey = `${period}|${period === "custom" ? `${customStart}|${customEnd}` : ""}|${attempt}`;
 
-  // Lets the print styles show the report instead of the hidden app root
   useEffect(() => {
     document.body.classList.add("printing-report");
     return () => document.body.classList.remove("printing-report");

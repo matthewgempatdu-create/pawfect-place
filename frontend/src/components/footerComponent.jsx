@@ -1,6 +1,5 @@
 import { PawIcon } from "./iconsComponent";
 
-// Edit your shelter's details here.
 const CONTACT = {
   address: "75 Lopez Jaena Street, Quezon City, Philippines",
   phone: "0956-1722-172",

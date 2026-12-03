@@ -11,7 +11,6 @@ export default function Conversation({ animalId, animalName }) {
   const session = getSession();
   const role = session?.user.role;
 
-  // Staff and admins don't start conversations. They reply to adopters.
   if (role && role !== "adopter") return null;
 
   const handleClick = async () => {

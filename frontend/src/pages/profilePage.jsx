@@ -203,7 +203,6 @@ export function AdopterProfile() {
     confirmPassword: "",
   });
 
-  // Controls which account security form is currently visible.
   const [activeSecurityForm, setActiveSecurityForm] = useState(null);
 
   const [dialog, setDialog] = useState(null);
