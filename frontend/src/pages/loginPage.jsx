@@ -4,52 +4,22 @@ import logo from "../assets/logo.png";
 import TextField from "../components/textFieldComponent";
 import PasswordField from "../components/passwordFieldComponent";
 import RegisterForm from "../components/registerFormComponent";
-import { PawIcon, ShieldIcon } from "../components/iconsComponent";
+import { PawIcon } from "../components/iconsComponent";
 import { validateLogin } from "../services/loginService";
 import { submitLogin } from "../services/authService";
 import { getHomePath } from "../services/sessionService";
-
-const ROLES = {
-  client: {
-    label: "Adopter",
-    title: "Welcome, future adopter!",
-    subtitle: "Log in to browse our animals and track your adoption applications.",
-    identifierLabel: "Email address",
-    identifierPlaceholder: "you@example.com",
-    button: "Log in as Adopter",
-  },
-  admin: {
-    label: "Shelter Staff",
-    title: "Shelter Staff Portal",
-    subtitle: "For authorized Pawfect Place staff only.",
-    identifierLabel: "Staff email address",
-    identifierPlaceholder: "staff@pawfectplace.com",
-    button: "Log in as Staff",
-  },
-};
 
 const EMPTY_VALUES = { identifier: "", password: "" };
 
 export default function Login() {
   const navigate = useNavigate();
-  const [role, setRole] = useState("client");
   const [mode, setMode] = useState("login");
   const [values, setValues] = useState(EMPTY_VALUES);
   const [errors, setErrors] = useState({});
   const [notice, setNotice] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  const config = ROLES[role];
-  const isRegistering = role === "client" && mode === "register";
-
-  const handleRoleChange = (nextRole) => {
-    if (nextRole === role) return;
-    setRole(nextRole);
-    setMode("login");
-    setValues(EMPTY_VALUES);
-    setErrors({});
-    setNotice(null);
-  };
+  const isRegistering = mode === "register";
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -59,16 +29,26 @@ export default function Login() {
     }
   };
 
+  const attemptLogin = async () => {
+    const asAdopter = await submitLogin("client", values);
+    if (asAdopter.type === "success") return asAdopter;
+
+    const asStaff = await submitLogin("admin", values);
+    if (asStaff.type === "success") return asStaff;
+
+    return asAdopter;
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     setNotice(null);
 
-    const validationErrors = validateLogin(role, values);
+    const validationErrors = validateLogin("client", values);
     setErrors(validationErrors);
     if (Object.keys(validationErrors).length > 0) return;
 
     setLoading(true);
-    const result = await submitLogin(role, values);
+    const result = await attemptLogin();
     setLoading(false);
 
     if (result.type === "success") {
@@ -110,7 +90,7 @@ export default function Login() {
   };
 
   return (
-    <main className={`login-page login-page--${role}`}>
+    <main className="login-page">
       <PawIcon className="bg-paw bg-paw--one" />
       <PawIcon className="bg-paw bg-paw--two" />
       <PawIcon className="bg-paw bg-paw--three" />
@@ -123,56 +103,30 @@ export default function Login() {
         </section>
 
         <section className="login-panel">
-          <div className="login-tabs" role="tablist" aria-label="Choose account type">
-            {Object.entries(ROLES).map(([key, item]) => (
-              <button
-                key={key}
-                type="button"
-                role="tab"
-                id={`tab-${key}`}
-                aria-selected={role === key}
-                aria-controls="login-card"
-                className={`login-tab ${role === key ? "is-active" : ""}`}
-                onClick={() => handleRoleChange(key)}
-              >
-                {key === "client" ? (
-                  <PawIcon className="login-tab__icon" />
-                ) : (
-                  <ShieldIcon className="login-tab__icon" />
-                )}
-                <span>{item.label}</span>
-              </button>
-            ))}
-          </div>
-
-          <div
-            className="login-card"
-            id="login-card"
-            role="tabpanel"
-            aria-labelledby={`tab-${role}`}
-          >
+          <div className="login-card" id="login-card">
             {isRegistering ? (
               <RegisterForm onRegistered={handleRegistered} onBackToLogin={handleBackToLogin} />
             ) : (
               <>
-                <h2 className="login-card__title">{config.title}</h2>
-                <p className="login-card__subtitle">{config.subtitle}</p>
+                <h2 className="login-card__title">Welcome back!</h2>
+                <p className="login-card__subtitle">
+                  Log in to browse our animals and track your adoption applications.
+                </p>
 
                 <form className="login-form" onSubmit={handleSubmit} noValidate>
                   <TextField
                     id="identifier"
                     name="identifier"
-                    label={config.identifierLabel}
+                    label="Email address"
                     type="email"
                     value={values.identifier}
                     onChange={handleChange}
-                    placeholder={config.identifierPlaceholder}
+                    placeholder="Enter your email"
                     autoComplete="email"
                     error={errors.identifier}
                   />
 
                   <PasswordField
-                    key={role}
                     id="password"
                     name="password"
                     label="Password"
@@ -183,15 +137,11 @@ export default function Login() {
                     error={errors.password}
                   />
 
-                  {role === "client" ? (
-                    <div className="login-form__extras">
-                      <button type="button" className="link-button" onClick={handleForgotPassword}>
-                        Forgot Password?
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="login-form__extras" aria-hidden="true" />
-                  )}
+                  <div className="login-form__extras">
+                    <button type="button" className="link-button" onClick={handleForgotPassword}>
+                      Forgot Password?
+                    </button>
+                  </div>
 
                   {notice && (
                     <div className={`notice notice--${notice.type}`} role="status">
@@ -201,22 +151,16 @@ export default function Login() {
 
                   <button type="submit" className="submit-button" disabled={loading}>
                     <PawIcon className="submit-button__icon" />
-                    <span>{loading ? "Logging in..." : config.button}</span>
+                    <span>{loading ? "Logging in..." : "Log in"}</span>
                   </button>
                 </form>
 
-                {role === "client" ? (
-                  <p className="login-card__hint">
-                    New adopter?{" "}
-                    <button type="button" className="link-button" onClick={openRegister}>
-                      Create an account
-                    </button>
-                  </p>
-                ) : (
-                  <p className="login-card__hint" aria-hidden="true">
-                    &nbsp;
-                  </p>
-                )}
+                <p className="login-card__hint">
+                  New adopter?{" "}
+                  <button type="button" className="link-button" onClick={openRegister}>
+                    Create an account
+                  </button>
+                </p>
               </>
             )}
           </div>
