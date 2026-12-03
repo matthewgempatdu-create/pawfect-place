@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import Navbar from "../components/navbarComponent";
 import Footer from "../components/footerComponent";
 import logo from "../assets/logo.png";
@@ -7,7 +7,6 @@ import {
   GridIcon,
   PawIcon,
   ClipboardIcon,
-  LogoutIcon,
   MenuIcon,
 } from "../components/iconsComponent";
 import NotificationBell from "../components/notificationComponent";
@@ -70,15 +69,6 @@ function MessageIcon({ className }) {
   );
 }
 
-function UserIcon({ className }) {
-  return (
-    <StrokeIcon className={className}>
-      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-      <circle cx="12" cy="7" r="4" />
-    </StrokeIcon>
-  );
-}
-
 const NAV_ITEMS = [
   { to: "/", label: "Home", Icon: HomeIcon, end: true },
   { to: "/dashboard", label: "Dashboard", Icon: GridIcon },
@@ -87,7 +77,6 @@ const NAV_ITEMS = [
   { to: "/my-applications", label: "My Applications", Icon: ClipboardIcon },
   { to: "/favorites", label: "Favorites", Icon: HeartIcon },
   { to: "/messages", label: "Messages", Icon: MessageIcon },
-  { to: "/profile", label: "My Profile", Icon: UserIcon },
 ];
 
 function LogoutDialog({ onConfirm, onCancel }) {
@@ -130,7 +119,10 @@ function LogoutDialog({ onConfirm, onCancel }) {
 
 function AdopterShell({ session }) {
   const navigate = useNavigate();
+  const profileMenuRef = useRef(null);
+
   const [open, setOpen] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [confirmingLogout, setConfirmingLogout] = useState(false);
   const [nickname, setNickname] = useState("");
   const [avatarUrl, setAvatarUrl] = useState(null);
@@ -172,7 +164,32 @@ function AdopterShell({ session }) {
     };
   }, [session.user.id, session.user.fullName]);
 
-  const closeMenu = () => setOpen(false);
+  useEffect(() => {
+    if (!profileMenuOpen) return undefined;
+
+    const handleOutsideClick = (event) => {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(event.target)) {
+        setProfileMenuOpen(false);
+      }
+    };
+
+    const handleKey = (event) => {
+      if (event.key === "Escape") setProfileMenuOpen(false);
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    window.addEventListener("keydown", handleKey);
+
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      window.removeEventListener("keydown", handleKey);
+    };
+  }, [profileMenuOpen]);
+
+  const closeMenu = () => {
+    setOpen(false);
+    setProfileMenuOpen(false);
+  };
 
   const askLogout = () => {
     closeMenu();
@@ -214,11 +231,6 @@ function AdopterShell({ session }) {
             ))}
           </ul>
         </nav>
-
-        <button type="button" className="admin-nav__link admin-nav__logout" onClick={askLogout}>
-          <LogoutIcon className="admin-nav__icon" />
-          <span>Log out</span>
-        </button>
       </aside>
 
       {open && (
@@ -248,13 +260,45 @@ function AdopterShell({ session }) {
               footerLabel="View my applications"
             />
 
-            <NavLink to="/profile" className="admin-topbar__user" aria-label="Open my profile">
-              <span className="navbar-profile__avatar" aria-hidden="true">
-                {avatarUrl ? <img src={avatarUrl} alt="" /> : initial}
-              </span>
-              <span className="admin-topbar__name">{displayName}</span>
-              <span className="admin-topbar__role">Adopter</span>
-            </NavLink>
+            <div className="navbar-profile" ref={profileMenuRef}>
+              <button
+                type="button"
+                className="admin-topbar__user admin-topbar__user--button"
+                onClick={() => setProfileMenuOpen((prev) => !prev)}
+                aria-expanded={profileMenuOpen}
+                aria-haspopup="true"
+                aria-label="Open profile menu"
+              >
+                <span className="navbar-profile__avatar" aria-hidden="true">
+                  {avatarUrl ? <img src={avatarUrl} alt="" /> : initial}
+                </span>
+                <span className="admin-topbar__name">Hi, {displayName}</span>
+                <span
+                  className={`navbar-profile__chevron ${profileMenuOpen ? "is-open" : ""}`}
+                  aria-hidden="true"
+                >
+                  ▾
+                </span>
+              </button>
+
+              {profileMenuOpen && (
+                <div className="navbar-profile__dropdown">
+                  <Link to="/profile" className="navbar-profile__item" onClick={closeMenu}>
+                    My Profile
+                  </Link>
+
+                  <div className="navbar-profile__divider" />
+
+                  <button
+                    type="button"
+                    className="navbar-profile__item navbar-profile__logout"
+                    onClick={askLogout}
+                  >
+                    Log out
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </header>
 

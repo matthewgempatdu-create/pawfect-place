@@ -5216,35 +5216,65 @@ img {
   .status-bars li {
     break-inside: avoid;
   }
+}
 
-  /* ================================
+/* ================================
    ADOPTER SIDEBAR LAYOUT
 ================================ */
 
-  .adopter-content {
-    --focus: var(--morning-breeze);
-    --focus-ring: rgba(127, 168, 214, 0.35);
+.adopter-content {
+  --focus: var(--morning-breeze);
+  --focus-ring: rgba(127, 168, 214, 0.35);
 
-    flex: 1;
-    min-width: 0;
-  }
+  flex: 1;
+  min-width: 0;
+}
 
-  a.admin-topbar__user {
-    color: inherit;
-    text-decoration: none;
-    transition: background 0.2s ease;
-  }
+.admin-main>.footer {
+  margin-top: auto;
+}
 
-  a.admin-topbar__user:hover {
-    background: var(--sunwashed);
-  }
+/* Profile name button + dropdown in the top bar */
+.admin-topbar__user--button {
+  padding-right: 0.9rem;
+  border: none;
+  color: var(--clove);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
 
-  a.admin-topbar__user:focus-visible {
-    outline: 3px solid var(--morning-breeze);
-    outline-offset: 2px;
-  }
+.admin-topbar__user--button:hover,
+.admin-topbar__user--button[aria-expanded="true"] {
+  background: var(--sunwashed);
+}
 
-  .admin-main>.footer {
-    margin-top: auto;
-  }
+.admin-topbar__user--button:hover .navbar-profile__avatar,
+.admin-topbar__user--button[aria-expanded="true"] .navbar-profile__avatar {
+  background: #ffffff;
+}
+
+.admin-topbar__user--button:focus-visible {
+  outline: 3px solid var(--morning-breeze);
+  outline-offset: 2px;
+}
+
+/* Keeps the dropdown floating under the name on small screens too */
+.admin-topbar .navbar-profile__dropdown {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  right: 0;
+  min-width: 230px;
+  margin-top: 0;
+  background: #ffffff;
+  box-shadow: 0 20px 50px rgba(83, 68, 61, 0.25);
+}
+
+.admin-topbar .navbar-profile__item:hover {
+  background: var(--cloud-cream);
+}
+
+.admin-topbar .navbar-profile__divider {
+  background: var(--cloud-cream);
 }
