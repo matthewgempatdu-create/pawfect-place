@@ -4362,4 +4362,206 @@ img {
   .chat__messages {
     padding: 1rem 0.85rem;
   }
+
+  .application-progress__steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .adoption-success {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.25rem;
+    margin: 0 0 1.25rem;
+    padding: 1.25rem 1.4rem;
+    border: 2px solid var(--sunwashed);
+    border-radius: 18px;
+    background: linear-gradient(135deg, var(--buttercup-sky), var(--cloud-cream));
+  }
+
+  .adoption-success__icon {
+    flex-shrink: 0;
+    width: 2.6rem;
+    height: 2.6rem;
+    color: var(--clay);
+  }
+
+  .adoption-success__body {
+    flex: 1;
+    min-width: 220px;
+  }
+
+  .adoption-success__title {
+    margin: 0 0 0.25rem;
+    font-family: var(--font-heading);
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+
+  .adoption-success__text {
+    margin: 0;
+    line-height: 1.55;
+  }
+
+  .certificate-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 1.5rem 1rem;
+    overflow-y: auto;
+    background: rgba(83, 68, 61, 0.6);
+  }
+
+  .certificate-wrap {
+    width: 100%;
+    max-width: 860px;
+  }
+
+  .certificate-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .certificate {
+    padding: 1rem;
+    background: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 24px 60px rgba(83, 68, 61, 0.35);
+  }
+
+  .certificate__border {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 2.25rem 2rem;
+    border: 6px double var(--clay);
+    border-radius: 12px;
+    background: linear-gradient(180deg, #ffffff, var(--cloud-cream));
+    text-align: center;
+  }
+
+  .certificate__paw {
+    width: 3rem;
+    height: 3rem;
+    color: var(--clay);
+  }
+
+  .certificate__brand {
+    margin: 0;
+    color: var(--clay);
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .certificate__title {
+    margin: 0.25rem 0 1rem;
+    font-family: var(--font-heading);
+    font-size: clamp(1.8rem, 5vw, 2.6rem);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .certificate__lead {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .certificate__name,
+  .certificate__animal {
+    margin: 0.15rem 0 0.6rem;
+    padding: 0 1.5rem 0.2rem;
+    border-bottom: 2px solid var(--sunwashed);
+    font-family: var(--font-heading);
+    font-size: clamp(1.6rem, 4.5vw, 2.2rem);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .certificate__meta {
+    margin: 0 0 0.5rem;
+    font-size: 0.95rem;
+    opacity: 0.8;
+  }
+
+  .certificate__text {
+    max-width: 46ch;
+    margin: 0.75rem 0 0;
+    line-height: 1.65;
+  }
+
+  .certificate__footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem 3rem;
+    width: 100%;
+    margin-top: 1.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(83, 68, 61, 0.2);
+  }
+
+  .certificate__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .certificate__field strong {
+    font-family: var(--font-heading);
+    font-size: 1.05rem;
+  }
+
+  .certificate__field span {
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    opacity: 0.7;
+    text-transform: uppercase;
+  }
+
+  @media print {
+    @page {
+      size: A4 landscape;
+      margin: 10mm;
+    }
+
+    #root {
+      display: none !important;
+    }
+
+    body {
+      background: #ffffff;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .certificate-overlay {
+      position: static;
+      display: block;
+      padding: 0;
+      overflow: visible;
+      background: none;
+    }
+
+    .certificate-wrap {
+      max-width: none;
+    }
+
+    .certificate-toolbar {
+      display: none;
+    }
+
+    .certificate {
+      padding: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+  }
 }

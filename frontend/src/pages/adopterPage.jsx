@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { PawIcon } from "../components/iconsComponent";
 import TextAreaField from "../components/textAreaComponent";
@@ -42,6 +43,11 @@ const PROGRESS_STEPS = [
     title: "Decision",
     description: "Final application result",
   },
+  {
+    key: "finalize",
+    title: "Finalize",
+    description: "Adoption being completed",
+  },
 ];
 
 function formatDate(value) {
@@ -64,6 +70,17 @@ function formatTimestamp(value) {
 
 function statusClass(status) {
   return status.toLowerCase().replace(/\s+/g, "-");
+}
+
+function statusMessage(application) {
+  if (application.adoptionDate) {
+    return `${application.animalName} was successfully adopted. Thank you for giving them a loving home!`;
+  }
+  return STATUS_MESSAGES[application.status];
+}
+
+function displayStatus(application) {
+  return application.adoptionDate ? "Adopted" : application.status;
 }
 
 function ConfirmDialog({
@@ -785,7 +802,7 @@ export function AnimalApply() {
    APPLICATION PROGRESS TRACKER
 ================================ */
 
-function ApplicationProgress({ status }) {
+function ApplicationProgress({ status, finalized }) {
   if (status === "Withdrawn") {
     return (
       <div className="application-progress application-progress--withdrawn">
@@ -802,55 +819,61 @@ function ApplicationProgress({ status }) {
     );
   }
 
-  const currentStep =
-    status === "Submitted" ? 0 : status === "Under Review" ? 1 : 2;
-
   const isRejected = status === "Rejected";
   const isApproved = status === "Approved";
+
+  let currentStep = 2;
+  if (status === "Submitted") currentStep = 0;
+  else if (status === "Under Review") currentStep = 1;
+  else if (isApproved) currentStep = finalized ? 4 : 3;
 
   return (
     <div
       className={`application-progress ${isRejected ? "application-progress--rejected" : ""
         } ${isApproved ? "application-progress--approved" : ""}`}
-      aria-label={`Application progress: ${status}`}
+      aria-label={`Application progress: ${finalized ? "Adopted" : status}`}
     >
       <ol className="application-progress__steps">
         {PROGRESS_STEPS.map((step, index) => {
           const completed = index < currentStep;
           const active = index === currentStep;
-          const decisionState =
-            index === 2 && (isApproved || isRejected);
+          const rejectedStep = index === 2 && isRejected;
 
           let stateClass = "";
           if (completed) stateClass = "is-complete";
           if (active) stateClass = "is-active";
-          if (decisionState && isApproved) stateClass = "is-approved";
-          if (decisionState && isRejected) stateClass = "is-rejected";
+          if (rejectedStep) stateClass = "is-rejected";
+
+          let title = step.title;
+          let description = step.description;
+
+          if (index === 2 && isApproved) {
+            title = "Approved";
+            description = "Application accepted";
+          }
+
+          if (rejectedStep) {
+            title = "Rejected";
+            description = "Application not approved";
+          }
+
+          if (index === 3 && finalized) {
+            title = "Finalized";
+            description = "Adoption complete";
+          }
 
           return (
             <li
               key={step.key}
               className={`application-progress__step ${stateClass}`}
-              aria-current={active || decisionState ? "step" : undefined}
+              aria-current={active || rejectedStep ? "step" : undefined}
             >
               <span className="application-progress__marker" aria-hidden="true">
-                {completed ? "✓" : decisionState ? (isApproved ? "✓" : "×") : index + 1}
+                {completed ? "✓" : rejectedStep ? "×" : index + 1}
               </span>
               <span className="application-progress__label">
-                <strong>
-                  {decisionState && isApproved
-                    ? "Approved"
-                    : decisionState && isRejected
-                      ? "Rejected"
-                      : step.title}
-                </strong>
-                <small>
-                  {decisionState && isApproved
-                    ? "Application accepted"
-                    : decisionState && isRejected
-                      ? "Application not approved"
-                      : step.description}
-                </small>
+                <strong>{title}</strong>
+                <small>{description}</small>
               </span>
             </li>
           );
@@ -869,9 +892,10 @@ function ApplicationProgress({ status }) {
         </p>
       )}
 
-      {isApproved && (
+      {isApproved && !finalized && (
         <p className="application-progress__hint">
           Your application has been approved! The shelter will contact you about the next steps.
+          Once the handover is done, the shelter will finalize your adoption.
         </p>
       )}
 
@@ -885,6 +909,97 @@ function ApplicationProgress({ status }) {
   );
 }
 
+function AdoptionSuccess({ application, onPrint }) {
+  return (
+    <div className="adoption-success" role="status">
+      <PawIcon className="adoption-success__icon" />
+      <div className="adoption-success__body">
+        <h3 className="adoption-success__title">
+          {application.animalName} was successfully adopted!
+        </h3>
+        <p className="adoption-success__text">
+          Your adoption was finalized on {formatDate(application.adoptionDate)}. Thank you for
+          giving {application.animalName} a forever home.
+        </p>
+      </div>
+      <button type="button" className="btn btn--dark" onClick={onPrint}>
+        Print adoption certificate
+      </button>
+    </div>
+  );
+}
+
+function AdoptionCertificate({ application, onClose }) {
+  useEffect(() => {
+    const handleKey = (event) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [onClose]);
+
+  const certificateNumber = `PP-${String(application.adoptionId).padStart(5, "0")}`;
+  const adoptionDate = formatDate(application.adoptionDate);
+  const animalDetails = [application.species, application.breed].filter(Boolean).join(" · ");
+
+  return createPortal(
+    <div
+      className="certificate-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Adoption certificate"
+      onClick={onClose}
+    >
+      <div className="certificate-wrap" onClick={(event) => event.stopPropagation()}>
+        <div className="certificate-toolbar">
+          <button type="button" className="btn btn--ghost btn--small" onClick={onClose}>
+            Close
+          </button>
+          <button
+            type="button"
+            className="btn btn--dark btn--small"
+            onClick={() => window.print()}
+          >
+            Print
+          </button>
+        </div>
+
+        <article className="certificate">
+          <div className="certificate__border">
+            <PawIcon className="certificate__paw" />
+            <p className="certificate__brand">Pawfect Place Animal Shelter</p>
+            <h2 className="certificate__title">Certificate of Adoption</h2>
+
+            <p className="certificate__lead">This certifies that</p>
+            <p className="certificate__name">{application.adopterName}</p>
+
+            <p className="certificate__lead">has officially adopted</p>
+            <p className="certificate__animal">{application.animalName}</p>
+            {animalDetails && <p className="certificate__meta">{animalDetails}</p>}
+
+            <p className="certificate__text">
+              on {adoptionDate}, and promises to give {application.animalName} love, care, and a
+              forever home.
+            </p>
+
+            <div className="certificate__footer">
+              <div className="certificate__field">
+                <strong>{certificateNumber}</strong>
+                <span>Certificate No.</span>
+              </div>
+              <div className="certificate__field">
+                <strong>{adoptionDate}</strong>
+                <span>Date of adoption</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>,
+    document.body
+  );
+}
+
 export function MyApplications() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -895,6 +1010,7 @@ export function MyApplications() {
   const [toWithdraw, setToWithdraw] = useState(null);
   const [withdrawing, setWithdrawing] = useState(false);
   const [withdrawError, setWithdrawError] = useState("");
+  const [certificateFor, setCertificateFor] = useState(null);
 
   useEffect(() => {
     if (location.state?.notice) {
@@ -937,6 +1053,8 @@ export function MyApplications() {
     }
   };
 
+  const closeCertificate = useCallback(() => setCertificateFor(null), []);
+
   return (
     <section className="page-section">
       <h1 className="page-title">My Applications</h1>
@@ -976,6 +1094,8 @@ export function MyApplications() {
         <ul className="application-list">
           {applications.map((application) => {
             const viewable = PUBLIC_STATUSES.includes(application.animalStatus);
+            const finalized = Boolean(application.adoptionDate);
+            const label = displayStatus(application);
 
             return (
               <li key={application.id} className="panel application-card">
@@ -1006,16 +1126,19 @@ export function MyApplications() {
                     </p>
                   </div>
 
-                  <span className={`badge badge--${statusClass(application.status)}`}>
-                    {application.status}
-                  </span>
+                  <span className={`badge badge--${statusClass(label)}`}>{label}</span>
                 </div>
 
-                <p className="application-card__status-text">
-                  {STATUS_MESSAGES[application.status]}
-                </p>
+                <p className="application-card__status-text">{statusMessage(application)}</p>
 
-                <ApplicationProgress status={application.status} />
+                <ApplicationProgress status={application.status} finalized={finalized} />
+
+                {finalized && (
+                  <AdoptionSuccess
+                    application={application}
+                    onPrint={() => setCertificateFor(application)}
+                  />
+                )}
 
                 <details className="application-card__details">
                   <summary>View your answers</summary>
@@ -1056,6 +1179,10 @@ export function MyApplications() {
           onConfirm={confirmWithdraw}
           onCancel={cancelWithdraw}
         />
+      )}
+
+      {certificateFor && (
+        <AdoptionCertificate application={certificateFor} onClose={closeCertificate} />
       )}
     </section>
   );

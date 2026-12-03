@@ -133,17 +133,22 @@ router.get("/mine", async (req, res) => {
        ap.reason_for_adoption AS reasonForAdoption,
        ap.living_environment AS livingEnvironment,
        ap.experience_with_pets AS experienceWithPets,
+       ad.full_name AS adopterName,
        a.name AS animalName,
        a.species,
        a.breed,
        a.adoption_status AS animalStatus,
+       adp.adoption_id AS adoptionId,
+       DATE_FORMAT(adp.adoption_date, '%Y-%m-%d') AS adoptionDate,
        (SELECT p.photo_path
           FROM animal_photos p
           WHERE p.animal_id = a.animal_id
           ORDER BY p.is_primary DESC, p.photo_id ASC
           LIMIT 1) AS primaryPhoto
      FROM adoption_applications ap
+     JOIN adopters ad ON ad.adopter_id = ap.adopter_id
      JOIN animals a ON a.animal_id = ap.animal_id
+     LEFT JOIN adoptions adp ON adp.application_id = ap.application_id
      WHERE ap.adopter_id = ?
      ORDER BY ap.application_date DESC, ap.application_id DESC`,
     [req.user.id]
