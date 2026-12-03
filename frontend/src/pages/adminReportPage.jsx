@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { PawIcon, ClipboardIcon, MedicalIcon } from "../components/iconsComponent";
 import { todayString } from "../services/animalFormService";
 import {
   PERIOD_OPTIONS,
@@ -9,14 +10,31 @@ import {
 } from "../services/adminReportService";
 
 const APPLICATION_STATUSES = [
-  ["submitted", "Submitted", "submitted"],
-  ["underReview", "Under Review", "under-review"],
-  ["approved", "Approved", "approved"],
-  ["rejected", "Rejected", "rejected"],
-  ["withdrawn", "Withdrawn", "withdrawn"],
+  ["submitted", "Submitted", "submitted", "blue"],
+  ["underReview", "Under Review", "under-review", "yellow"],
+  ["approved", "Approved", "approved", "dark"],
+  ["rejected", "Rejected", "rejected", "red"],
+  ["withdrawn", "Withdrawn", "withdrawn", "clay"],
 ];
 
 const LIST_LIMIT = 500;
+
+function HeartIcon({ className }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+    </svg>
+  );
+}
 
 function formatDay(value) {
   if (!value) return "";
@@ -42,9 +60,9 @@ function percent(count, total) {
   return total ? Math.round((count / total) * 100) : 0;
 }
 
-function StatCard({ value, label, hint }) {
+function StatCard({ value, label, hint, tone = "blue" }) {
   return (
-    <div className="stat-card">
+    <div className={`stat-card report-stat report-stat--${tone}`}>
       <span className="stat-card__value">{value}</span>
       <span className="stat-card__label">{label}</span>
       {hint && <span className="stat-card__hint">{hint}</span>}
@@ -52,11 +70,19 @@ function StatCard({ value, label, hint }) {
   );
 }
 
-function ReportSection({ title, scope, scopeText, children }) {
+function ReportSection({ title, description, icon: Icon, kind, scope, scopeText, children }) {
   return (
     <section className="panel report-section">
-      <div className="panel__head report-section__head">
-        <h2 className="panel__title">{title}</h2>
+      <div className="report-section__head">
+        <div className="report-section__title-wrap">
+          <span className={`report-section__icon report-section__icon--${kind}`}>
+            <Icon />
+          </span>
+          <div>
+            <h2 className="report-section__title">{title}</h2>
+            {description && <p className="report-section__desc">{description}</p>}
+          </div>
+        </div>
         <span className={`report-scope report-scope--${scope}`}>{scopeText}</span>
       </div>
       {children}
@@ -70,7 +96,10 @@ function BarList({ items, total }) {
       {items.map((item) => (
         <li key={item.key} className="status-bar">
           <div className="status-bar__top">
-            <span>{item.label}</span>
+            <span className="report-bar-label">
+              <span className={`report-dot status-bar__fill--${item.tone}`} />
+              {item.label}
+            </span>
             <strong>
               {item.count} ({percent(item.count, total)}%)
             </strong>
@@ -167,6 +196,8 @@ export function AdminReports() {
 
   const filter = (
     <section className="panel report-filter no-print" aria-label="Report period">
+      <p className="report-filter__label">Report period</p>
+
       <div className="status-tabs report-filter__tabs">
         {PERIOD_OPTIONS.map(([value, label]) => (
           <button
@@ -270,28 +301,40 @@ export function AdminReports() {
       {filter}
 
       <p className="report-range">
-        <strong>{range.label}:</strong> {rangeText}
-        <span className="report-range__generated"> · Generated {formatGenerated(data.generatedAt)}</span>
-        {loading && <span className="no-print"> · Updating...</span>}
+        <span>
+          <strong>{range.label}:</strong> {rangeText}
+        </span>
+        {loading && <span className="no-print">Updating...</span>}
+        <span className="report-range__generated">Generated {formatGenerated(data.generatedAt)}</span>
       </p>
 
       <div className={loading ? "report-body is-loading" : "report-body"}>
-        <ReportSection title="Adoption Reports" scope="period" scopeText="Selected period">
+        <ReportSection
+          title="Adoption Reports"
+          description="Completed adoptions and the animals that found a home."
+          icon={HeartIcon}
+          kind="adoption"
+          scope="period"
+          scopeText="Selected period"
+        >
           <div className="stat-grid stat-grid--two">
             <StatCard
               value={adoptions.allTime}
               label="Total completed adoptions"
               hint="All time"
+              tone="dark"
             />
             <StatCard
               value={adoptions.inPeriod}
               label="Adoptions in this period"
               hint={rangeText}
+              tone="yellow"
             />
           </div>
 
+          <h3 className="report-subtitle">Adopted animals</h3>
           {adoptions.list.length === 0 ? (
-            <p className="attention-clear">No adoptions were completed in this period.</p>
+            <p className="report-empty">No adoptions were completed in this period.</p>
           ) : (
             <>
               <div className="report-table-wrap">
@@ -332,29 +375,27 @@ export function AdminReports() {
 
         <ReportSection
           title="Application Reports"
+          description="Applications submitted in this period, grouped by their current status."
+          icon={ClipboardIcon}
+          kind="application"
           scope="period"
           scopeText="Selected period"
         >
-          <p className="panel__hint">
-            Applications submitted in this period, grouped by their current status.
-          </p>
-
           <div className="stat-grid">
             <StatCard
               value={applications.total}
               label="Total applications"
               hint={`${applications.allTime} all time`}
+              tone="breeze"
             />
-            <StatCard value={applications.submitted} label="Submitted" />
-            <StatCard value={applications.underReview} label="Under Review" />
-            <StatCard value={applications.approved} label="Approved" />
-            <StatCard value={applications.rejected} label="Rejected" />
-            <StatCard value={applications.withdrawn} label="Withdrawn" />
+            {APPLICATION_STATUSES.map(([key, label, , tone]) => (
+              <StatCard key={key} value={applications[key]} label={label} tone={tone} />
+            ))}
           </div>
 
           <h3 className="report-subtitle">Application status distribution</h3>
           {applications.total === 0 ? (
-            <p className="attention-clear">No applications were submitted in this period.</p>
+            <p className="report-empty">No applications were submitted in this period.</p>
           ) : (
             <BarList items={applicationItems} total={applications.total} />
           )}
@@ -362,50 +403,67 @@ export function AdminReports() {
 
         <ReportSection
           title="Animal Inventory Reports"
+          description="The shelter as it is today. These totals do not change with the period filter."
+          icon={PawIcon}
+          kind="inventory"
           scope="current"
           scopeText="Current totals"
         >
-          <p className="panel__hint">
-            Inventory totals show the shelter as it is today and do not change with the period
-            filter. Only the last card follows the selected period.
-          </p>
-
           <div className="stat-grid">
-            <StatCard value={current.total} label="Total registered animals" hint="As of today" />
-            <StatCard value={current.available} label="Available" hint="As of today" />
-            <StatCard value={current.pending} label="Pending" hint="As of today" />
-            <StatCard value={current.adopted} label="Adopted" hint="As of today" />
-            <StatCard value={current.unavailable} label="Unavailable" hint="As of today" />
+            <StatCard
+              value={current.total}
+              label="Total registered animals"
+              hint="As of today"
+              tone="dark"
+            />
+            <StatCard value={current.available} label="Available" hint="As of today" tone="yellow" />
+            <StatCard value={current.pending} label="Pending" hint="As of today" tone="blue" />
+            <StatCard value={current.adopted} label="Adopted" hint="As of today" tone="dark" />
+            <StatCard
+              value={current.unavailable}
+              label="Unavailable"
+              hint="As of today"
+              tone="clay"
+            />
             <StatCard
               value={inventory.registeredInPeriod}
               label="Newly registered"
               hint="In selected period"
+              tone="breeze"
             />
           </div>
 
           <h3 className="report-subtitle">Distribution by species</h3>
           {speciesItems.length === 0 ? (
-            <p className="attention-clear">No animals are registered yet.</p>
+            <p className="report-empty">No animals are registered yet.</p>
           ) : (
             <BarList items={speciesItems} total={current.total} />
           )}
         </ReportSection>
 
-        <ReportSection title="Medical Reports" scope="period" scopeText="Selected period">
+        <ReportSection
+          title="Medical Reports"
+          description="Checkups, vaccinations, and treatments recorded in this period."
+          icon={MedicalIcon}
+          kind="medical"
+          scope="period"
+          scopeText="Selected period"
+        >
           <div className="stat-grid stat-grid--four">
             <StatCard
               value={medical.total}
               label="Medical records"
               hint={`${medical.allTime} all time`}
+              tone="dark"
             />
-            <StatCard value={medical.vaccinations} label="Vaccinations" />
-            <StatCard value={medical.checkups} label="Checkups" />
-            <StatCard value={medical.treatments} label="Other treatments" />
+            <StatCard value={medical.vaccinations} label="Vaccinations" tone="yellow" />
+            <StatCard value={medical.checkups} label="Checkups" tone="blue" />
+            <StatCard value={medical.treatments} label="Other treatments" tone="clay" />
           </div>
 
           <h3 className="report-subtitle">Recent medical checkups</h3>
           {recentCheckups.length === 0 ? (
-            <p className="attention-clear">No checkups were recorded in this period.</p>
+            <p className="report-empty">No checkups were recorded in this period.</p>
           ) : (
             <div className="report-table-wrap">
               <table className="report-table">
@@ -423,7 +481,9 @@ export function AdminReports() {
                     <tr key={item.id}>
                       <td>{formatDay(item.treatmentDate)}</td>
                       <td>{item.animalName}</td>
-                      <td>{item.recordType}</td>
+                      <td>
+                        <span className="badge badge--record">{item.recordType}</span>
+                      </td>
                       <td className="report-table__notes">{item.description || "—"}</td>
                       <td>{item.nextCheckup ? formatDay(item.nextCheckup) : "—"}</td>
                     </tr>
@@ -435,7 +495,9 @@ export function AdminReports() {
 
           <h3 className="report-subtitle">Treatment and vaccination records</h3>
           {treatmentRecords.length === 0 ? (
-            <p className="attention-clear">No treatments or vaccinations were recorded in this period.</p>
+            <p className="report-empty">
+              No treatments or vaccinations were recorded in this period.
+            </p>
           ) : (
             <div className="report-table-wrap">
               <table className="report-table">
@@ -453,7 +515,9 @@ export function AdminReports() {
                     <tr key={item.id}>
                       <td>{formatDay(item.treatmentDate)}</td>
                       <td>{item.animalName}</td>
-                      <td>{item.recordType}</td>
+                      <td>
+                        <span className="badge badge--record">{item.recordType}</span>
+                      </td>
                       <td className="report-table__notes">{item.description || "—"}</td>
                       <td>{item.recordedBy || "—"}</td>
                     </tr>
