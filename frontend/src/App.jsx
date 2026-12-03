@@ -18,6 +18,7 @@ import {
   AdminMedicalRecords,
   AdminMedicalRecordForm,
 } from "./pages/medicalPage";
+import { AdminReports } from "./pages/adminReportPage";
 import { AdminDashboard } from "./pages/adminDashboardPage";
 import { AdopterDashboard } from "./pages/adopterDashboardPage";
 import { AdopterProfile } from "./pages/profilePage";
@@ -88,6 +89,7 @@ function App() {
               path="/admin/medical-records/:id/edit"
               element={<AdminMedicalRecordForm key="edit" />}
             />
+            <Route path="/admin/reports" element={<AdminReports />} />
           </Route>
         </Route>
 
