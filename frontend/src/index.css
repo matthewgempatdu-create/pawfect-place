@@ -559,7 +559,7 @@ img {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  min-height: 42px;
+  min-height: 44px;
   padding: 0.5rem 1.05rem;
   border-radius: 999px;
   color: var(--clove);
@@ -1072,7 +1072,7 @@ img {
   align-items: center;
   gap: 0.75rem;
   width: 100%;
-  min-height: 46px;
+  min-height: 44px;
   padding: 0.65rem 1.1rem;
   border: none;
   border-radius: 999px;
@@ -1159,9 +1159,9 @@ img {
 .admin-topbar__user {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.6rem;
   min-height: 44px;
-  padding: 0.3rem 0.35rem 0.3rem 1rem;
+  padding: 0.3rem 0.35rem;
   border-radius: 999px;
   background: var(--cloud-cream);
 }

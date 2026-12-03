@@ -368,38 +368,6 @@ export default function Navbar() {
                               My Profile
                             </Link>
 
-                            <Link
-                              to="/dashboard"
-                              className="navbar-profile__item"
-                              onClick={closeMenu}
-                            >
-                              Dashboard
-                            </Link>
-
-                            <Link
-                              to="/my-applications"
-                              className="navbar-profile__item"
-                              onClick={closeMenu}
-                            >
-                              My Applications
-                            </Link>
-
-                            <Link
-                              to="/favorites"
-                              className="navbar-profile__item"
-                              onClick={closeMenu}
-                            >
-                              My Favorites
-                            </Link>
-
-                            <Link
-                              to="/messages"
-                              className="navbar-profile__item"
-                              onClick={closeMenu}
-                            >
-                              Messages
-                            </Link>
-
                             <div className="navbar-profile__divider" />
 
                             <button

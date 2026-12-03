@@ -83,6 +83,8 @@ export default function AdminLayout() {
   const [confirmingLogout, setConfirmingLogout] = useState(false);
   const session = getSession();
   const unreadMessages = useUnreadMessages(true);
+  const fullName = session?.user.fullName || "";
+  const initial = fullName.trim().charAt(0).toUpperCase() || "S";
 
   const closeMenu = () => setOpen(false);
 
@@ -166,7 +168,10 @@ export default function AdminLayout() {
             />
 
             <div className="admin-topbar__user">
-              <span className="admin-topbar__name">{session?.user.fullName}</span>
+              <span className="navbar-profile__avatar" aria-hidden="true">
+                {initial}
+              </span>
+              <span className="admin-topbar__name">{fullName}</span>
               <span className="admin-topbar__role">{session?.user.role}</span>
             </div>
           </div>
