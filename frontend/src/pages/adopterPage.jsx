@@ -15,6 +15,7 @@ import {
 } from "../services/applicationService";
 import { photoUrl } from "../services/apiService";
 import { getSession } from "../services/sessionService";
+import logo from "../assets/logo.png";
 
 const PUBLIC_STATUSES = ["Available", "Pending"];
 const WITHDRAWABLE = ["Submitted", "Under Review"];
@@ -929,6 +930,26 @@ function AdoptionSuccess({ application, onPrint }) {
   );
 }
 
+function PawStamp() {
+  return (
+    <div className="certificate__stamp" aria-hidden="true">
+      <svg viewBox="0 0 120 120">
+        <defs>
+          <path id="stamp-ring" d="M60 60 m-43 0 a43 43 0 1 1 86 0 a43 43 0 1 1 -86 0" />
+        </defs>
+        <circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" strokeWidth="3" />
+        <circle cx="60" cy="60" r="34" fill="none" stroke="currentColor" strokeWidth="1.5" />
+        <text fill="currentColor" fontSize="10" fontWeight="800">
+          <textPath href="#stamp-ring" textLength="264" lengthAdjust="spacing">
+            PAWFECT PLACE • OFFICIAL ADOPTION •
+          </textPath>
+        </text>
+      </svg>
+      <PawIcon className="certificate__stamp-paw" />
+    </div>
+  );
+}
+
 function AdoptionCertificate({ application, onClose }) {
   useEffect(() => {
     const handleKey = (event) => {
@@ -966,7 +987,9 @@ function AdoptionCertificate({ application, onClose }) {
 
         <article className="certificate">
           <div className="certificate__border">
-            <PawIcon className="certificate__paw" />
+            <PawStamp />
+            <PawIcon className="certificate__watermark" />
+            <img className="certificate__logo" src={logo} alt="Pawfect Place logo" />
             <p className="certificate__brand">Pawfect Place Animal Shelter</p>
             <h2 className="certificate__title">Certificate of Adoption</h2>
 
@@ -990,6 +1013,10 @@ function AdoptionCertificate({ application, onClose }) {
               <div className="certificate__field">
                 <strong>{adoptionDate}</strong>
                 <span>Date of adoption</span>
+              </div>
+              <div className="certificate__field certificate__field--signature">
+                <strong aria-hidden="true">&nbsp;</strong>
+                <span>Adopter name and signature</span>
               </div>
             </div>
           </div>
