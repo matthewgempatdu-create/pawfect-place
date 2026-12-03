@@ -5133,6 +5133,7 @@ img {
 }
 
 @media (max-width: 700px) {
+
   .report-filter__custom,
   .stat-grid--two {
     grid-template-columns: 1fr;
@@ -5214,5 +5215,36 @@ img {
 
   .status-bars li {
     break-inside: avoid;
+  }
+
+  /* ================================
+   ADOPTER SIDEBAR LAYOUT
+================================ */
+
+  .adopter-content {
+    --focus: var(--morning-breeze);
+    --focus-ring: rgba(127, 168, 214, 0.35);
+
+    flex: 1;
+    min-width: 0;
+  }
+
+  a.admin-topbar__user {
+    color: inherit;
+    text-decoration: none;
+    transition: background 0.2s ease;
+  }
+
+  a.admin-topbar__user:hover {
+    background: var(--sunwashed);
+  }
+
+  a.admin-topbar__user:focus-visible {
+    outline: 3px solid var(--morning-breeze);
+    outline-offset: 2px;
+  }
+
+  .admin-main>.footer {
+    margin-top: auto;
   }
 }
