@@ -2,10 +2,10 @@ import { PawIcon } from "./iconsComponent";
 
 // Edit your shelter's details here.
 const CONTACT = {
-  address: "Your shelter address here, City, Philippines",
-  phone: "09XX-XXXX-XXX",
-  facebook: { label: "facebook.com/your-page", href: "https://facebook.com/your-page" },
-  instagram: { label: "@your_handle", href: "https://instagram.com/your_handle" },
+  address: "75 Lopez Jaena Street, Quezon City, Philippines",
+  phone: "0956-1722-172",
+  facebook: { label: "facebook.com/Pawfect Place", href: "https://facebook.com/pawfectplace" },
+  instagram: { label: "pawfectplace_ph", href: "https://instagram.com/pawfectplace_ph" },
 };
 
 function ContactSvg({ children }) {
