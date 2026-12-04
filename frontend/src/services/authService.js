@@ -1,6 +1,7 @@
 import { saveSession } from "./sessionService";
+import { API_ORIGIN } from "./apiService";
 
-const API_URL = "http://localhost:5000/api";
+const API_URL = `${API_ORIGIN}/api`;
 
 export async function submitLogin(role, values) {
   const isStaff = role === "admin";
