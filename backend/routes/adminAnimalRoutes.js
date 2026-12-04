@@ -1,7 +1,12 @@
 const express = require("express");
 const pool = require("../config/db");
 const { verifyToken, requireRole } = require("../middleware/authMiddleware");
-const { uploadPhotos, removeFiles, removeStoredPhoto } = require("../middleware/uploadMiddleware");
+const {
+  uploadPhotos,
+  uploadFilesToCloudinary,
+  removeFiles,
+  removeStoredPhoto,
+} = require("../middleware/uploadMiddleware");
 
 const router = express.Router();
 
@@ -50,7 +55,11 @@ function isValidRescueDate(value) {
     date.getUTCMonth() === month - 1 &&
     date.getUTCDate() === day;
 
-  return isRealDate && year >= 1900 && date.getTime() <= Date.now() + 24 * 60 * 60 * 1000;
+  return (
+    isRealDate &&
+    year >= 1900 &&
+    date.getTime() <= Date.now() + 24 * 60 * 60 * 1000
+  );
 }
 
 function readAnimalBody(body = {}) {
@@ -83,7 +92,10 @@ function readAnimalBody(body = {}) {
     error = "Please choose a valid gender.";
   } else if (data.healthStatus.length > 100) {
     error = "Health status must be 100 characters or fewer.";
-  } else if (data.personality.length > 2000 || data.description.length > 2000) {
+  } else if (
+    data.personality.length > 2000 ||
+    data.description.length > 2000
+  ) {
     error = "Personality and description must be 2000 characters or fewer.";
   } else if (!STATUSES.includes(data.adoptionStatus)) {
     error = "Please choose a valid adoption status.";
@@ -114,7 +126,9 @@ function readRemoveIds(value) {
 
   try {
     const parsed = JSON.parse(value);
-    return Array.isArray(parsed) ? parsed.map(Number).filter(Number.isInteger) : [];
+    return Array.isArray(parsed)
+      ? parsed.map(Number).filter(Number.isInteger)
+      : [];
   } catch (error) {
     return [];
   }
@@ -125,50 +139,77 @@ function choosePrimary(choice, keptPhotos, newIds) {
 
   if (match) {
     const value = Number(match[2]);
-    if (match[1] === "new" && newIds[value] !== undefined) return newIds[value];
-    if (match[1] === "existing" && keptPhotos.some((photo) => photo.photo_id === value)) {
+
+    if (match[1] === "new" && newIds[value] !== undefined) {
+      return newIds[value];
+    }
+
+    if (
+      match[1] === "existing" &&
+      keptPhotos.some((photo) => photo.photo_id === value)
+    ) {
       return value;
     }
   }
 
   const keptPrimary = keptPhotos.find((photo) => photo.is_primary);
+
   if (keptPrimary) return keptPrimary.photo_id;
 
-  return keptPhotos.length > 0 ? keptPhotos[0].photo_id : newIds[0];
+  return keptPhotos.length > 0
+    ? keptPhotos[0].photo_id
+    : newIds[0];
 }
 
 async function applyPhotoChanges(connection, animalId, files, body = {}) {
   const [existing] = await connection.query(
-    "SELECT photo_id, photo_path, is_primary FROM animal_photos WHERE animal_id = ? ORDER BY photo_id ASC",
+    `SELECT photo_id, photo_path, is_primary
+     FROM animal_photos
+     WHERE animal_id = ?
+     ORDER BY photo_id ASC`,
     [animalId]
   );
 
   const removeIds = readRemoveIds(body.removePhotoIds);
-  const removed = existing.filter((photo) => removeIds.includes(photo.photo_id));
-  const kept = existing.filter((photo) => !removeIds.includes(photo.photo_id));
+
+  const removed = existing.filter((photo) =>
+    removeIds.includes(photo.photo_id)
+  );
+
+  const kept = existing.filter(
+    (photo) => !removeIds.includes(photo.photo_id)
+  );
 
   if (kept.length + files.length > MAX_PHOTOS_PER_ANIMAL) {
-    throw httpError(400, `An animal can have up to ${MAX_PHOTOS_PER_ANIMAL} photos.`);
+    throw httpError(
+      400,
+      `An animal can have up to ${MAX_PHOTOS_PER_ANIMAL} photos.`
+    );
   }
 
   if (removed.length > 0) {
-    await connection.query("DELETE FROM animal_photos WHERE animal_id = ? AND photo_id IN (?)", [
-      animalId,
-      removed.map((photo) => photo.photo_id),
-    ]);
+    await connection.query(
+      "DELETE FROM animal_photos WHERE animal_id = ? AND photo_id IN (?)",
+      [animalId, removed.map((photo) => photo.photo_id)]
+    );
   }
 
   const newIds = [];
+
   for (const file of files) {
     const [result] = await connection.query(
-      "INSERT INTO animal_photos (animal_id, photo_path, is_primary) VALUES (?, ?, FALSE)",
-      [animalId, `uploads/animals/${file.filename}`]
+      `INSERT INTO animal_photos
+         (animal_id, photo_path, is_primary)
+       VALUES (?, ?, FALSE)`,
+      [animalId, file.cloudinaryUrl]
     );
+
     newIds.push(result.insertId);
   }
 
   if (kept.length + newIds.length > 0) {
     const primaryId = choosePrimary(body.primaryPhoto, kept, newIds);
+
     await connection.query(
       "UPDATE animal_photos SET is_primary = (photo_id = ?) WHERE animal_id = ?",
       [primaryId, animalId]
@@ -180,21 +221,30 @@ async function applyPhotoChanges(connection, animalId, files, body = {}) {
 
 async function findAnimal(id) {
   const [rows] = await pool.query(
-    `SELECT ${ANIMAL_COLUMNS} FROM animals a WHERE a.animal_id = ?`,
+    `SELECT ${ANIMAL_COLUMNS}
+     FROM animals a
+     WHERE a.animal_id = ?`,
     [id]
   );
+
   return rows[0] || null;
 }
 
 async function findPhotos(animalId) {
   const [rows] = await pool.query(
-    `SELECT photo_id AS id, photo_path AS path, is_primary AS isPrimary
+    `SELECT photo_id AS id,
+            photo_path AS path,
+            is_primary AS isPrimary
      FROM animal_photos
      WHERE animal_id = ?
      ORDER BY is_primary DESC, photo_id ASC`,
     [animalId]
   );
-  return rows.map((photo) => ({ ...photo, isPrimary: Boolean(photo.isPrimary) }));
+
+  return rows.map((photo) => ({
+    ...photo,
+    isPrimary: Boolean(photo.isPrimary),
+  }));
 }
 
 router.get("/", async (req, res) => {
@@ -214,12 +264,19 @@ router.get("/", async (req, res) => {
 
 router.get("/:id", async (req, res) => {
   const animal = await findAnimal(req.params.id);
+
   if (!animal) {
     return res.status(404).json({ message: "Animal not found." });
   }
 
   const photos = await findPhotos(req.params.id);
-  res.json({ animal: { ...animal, photos } });
+
+  res.json({
+    animal: {
+      ...animal,
+      photos,
+    },
+  });
 });
 
 router.post("/", uploadPhotos, async (req, res) => {
@@ -228,27 +285,39 @@ router.post("/", uploadPhotos, async (req, res) => {
 
   try {
     const { data, error } = readAnimalBody(req.body);
+
     if (error) throw httpError(400, error);
 
     await connection.beginTransaction();
 
+    await uploadFilesToCloudinary(files);
+
     const [result] = await connection.query(
       `INSERT INTO animals
-         (name, species, breed, age, gender, personality, health_status, description, date_rescued, adoption_status)
+         (name, species, breed, age, gender, personality,
+          health_status, description, date_rescued, adoption_status)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       animalValues(data)
     );
 
     await applyPhotoChanges(connection, result.insertId, files, req.body);
+
     await connection.commit();
 
-    res.status(201).json({ id: result.insertId, message: "Animal added." });
+    res.status(201).json({
+      id: result.insertId,
+      message: "Animal added.",
+    });
   } catch (error) {
     await connection.rollback();
-    removeFiles(files);
+    await removeFiles(files);
+
     if (error.status) {
-      return res.status(error.status).json({ message: error.message });
+      return res.status(error.status).json({
+        message: error.message,
+      });
     }
+
     throw error;
   } finally {
     connection.release();
@@ -261,32 +330,48 @@ router.put("/:id", uploadPhotos, async (req, res) => {
 
   try {
     const animal = await findAnimal(req.params.id);
+
     if (!animal) throw httpError(404, "Animal not found.");
 
     const { data, error } = readAnimalBody(req.body);
+
     if (error) throw httpError(400, error);
 
     await connection.beginTransaction();
 
+    await uploadFilesToCloudinary(files);
+
     await connection.query(
       `UPDATE animals
-       SET name = ?, species = ?, breed = ?, age = ?, gender = ?, personality = ?,
-           health_status = ?, description = ?, date_rescued = ?, adoption_status = ?
+       SET name = ?, species = ?, breed = ?, age = ?, gender = ?,
+           personality = ?, health_status = ?, description = ?,
+           date_rescued = ?, adoption_status = ?
        WHERE animal_id = ?`,
       [...animalValues(data), req.params.id]
     );
 
-    const removedPaths = await applyPhotoChanges(connection, req.params.id, files, req.body);
+    const removedPaths = await applyPhotoChanges(
+      connection,
+      req.params.id,
+      files,
+      req.body
+    );
+
     await connection.commit();
 
     removedPaths.forEach((photoPath) => removeStoredPhoto(photoPath));
+
     res.json({ message: "Changes saved." });
   } catch (error) {
     await connection.rollback();
-    removeFiles(files);
+    await removeFiles(files);
+
     if (error.status) {
-      return res.status(error.status).json({ message: error.message });
+      return res.status(error.status).json({
+        message: error.message,
+      });
     }
+
     throw error;
   } finally {
     connection.release();
@@ -295,16 +380,21 @@ router.put("/:id", uploadPhotos, async (req, res) => {
 
 router.delete("/:id", async (req, res) => {
   const animal = await findAnimal(req.params.id);
+
   if (!animal) {
     return res.status(404).json({ message: "Animal not found." });
   }
 
-  const [photos] = await pool.query("SELECT photo_path FROM animal_photos WHERE animal_id = ?", [
-    req.params.id,
-  ]);
+  const [photos] = await pool.query(
+    "SELECT photo_path FROM animal_photos WHERE animal_id = ?",
+    [req.params.id]
+  );
 
   try {
-    await pool.query("DELETE FROM animals WHERE animal_id = ?", [req.params.id]);
+    await pool.query(
+      "DELETE FROM animals WHERE animal_id = ?",
+      [req.params.id]
+    );
   } catch (error) {
     if (error.code === "ER_ROW_IS_REFERENCED_2") {
       return res.status(409).json({
@@ -312,10 +402,12 @@ router.delete("/:id", async (req, res) => {
           "This animal already has applications, adoptions, or medical records, so it can't be deleted. Set its status to Unavailable instead.",
       });
     }
+
     throw error;
   }
 
   photos.forEach((photo) => removeStoredPhoto(photo.photo_path));
+
   res.json({ message: "Animal deleted." });
 });
 

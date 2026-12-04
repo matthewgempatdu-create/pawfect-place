@@ -1,17 +1,13 @@
-
 const fs = require("fs");
 const path = require("path");
-const crypto = require("crypto");
 const multer = require("multer");
+const crypto = require("crypto");
+const cloudinary = require("../config/cloudinary");
 
-// Use Railway's persistent volume when deployed.
-// Fall back to the backend folder during local development.
 const STORAGE_ROOT =
   process.env.RAILWAY_VOLUME_MOUNT_PATH || path.join(__dirname, "..");
 
 const UPLOAD_DIR = path.join(STORAGE_ROOT, "uploads", "animals");
-
-fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
 const EXTENSIONS = {
   "image/jpeg": ".jpg",
@@ -22,15 +18,12 @@ const EXTENSIONS = {
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const MAX_FILES = 8;
 
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, UPLOAD_DIR),
-  filename: (req, file, cb) =>
-    cb(null, `${crypto.randomUUID()}${EXTENSIONS[file.mimetype]}`),
-});
-
 const upload = multer({
-  storage,
-  limits: { fileSize: MAX_FILE_SIZE, files: MAX_FILES },
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: MAX_FILE_SIZE,
+    files: MAX_FILES,
+  },
   fileFilter: (req, file, cb) => {
     if (EXTENSIONS[file.mimetype]) return cb(null, true);
     cb(new Error("INVALID_TYPE"));
@@ -66,17 +59,108 @@ function uploadPhotos(req, res, next) {
   });
 }
 
-function removeFiles(files = []) {
-  files.forEach((file) => fs.unlink(file.path, () => {}));
+function uploadBufferToCloudinary(file) {
+  return new Promise((resolve, reject) => {
+    const publicId = crypto.randomUUID();
+
+    const stream = cloudinary.uploader.upload_stream(
+      {
+        folder: "pawfectplace/animals",
+        public_id: publicId,
+        resource_type: "image",
+      },
+      (error, result) => {
+        if (error) return reject(error);
+
+        resolve({
+          secureUrl: result.secure_url,
+          publicId: result.public_id,
+        });
+      }
+    );
+
+    stream.end(file.buffer);
+  });
+}
+
+async function uploadFilesToCloudinary(files = []) {
+  const uploadedFiles = [];
+
+  try {
+    for (const file of files) {
+      const result = await uploadBufferToCloudinary(file);
+
+      file.cloudinaryUrl = result.secureUrl;
+      file.cloudinaryPublicId = result.publicId;
+
+      uploadedFiles.push(file);
+    }
+
+    return uploadedFiles;
+  } catch (error) {
+    await removeFiles(uploadedFiles);
+    throw error;
+  }
+}
+
+async function removeFiles(files = []) {
+  await Promise.all(
+    files.map(async (file) => {
+      if (!file.cloudinaryPublicId) return;
+
+      try {
+        await cloudinary.uploader.destroy(file.cloudinaryPublicId, {
+          resource_type: "image",
+        });
+      } catch (error) {
+        console.error("Unable to remove uploaded Cloudinary photo:", error.message);
+      }
+    })
+  );
+}
+
+function getCloudinaryPublicId(photoPath) {
+  try {
+    const url = new URL(photoPath);
+    const marker = "/upload/";
+    const uploadIndex = url.pathname.indexOf(marker);
+
+    if (uploadIndex === -1) return null;
+
+    let imagePath = url.pathname.slice(uploadIndex + marker.length);
+    const parts = imagePath.split("/");
+
+    if (parts[0] && /^v\d+$/.test(parts[0])) {
+      parts.shift();
+    }
+
+    imagePath = parts.join("/");
+    return imagePath.replace(/\.[^/.]+$/, "") || null;
+  } catch (error) {
+    return null;
+  }
 }
 
 function removeStoredPhoto(photoPath) {
   if (!photoPath) return;
 
+  if (/^https?:\/\//i.test(photoPath)) {
+    const publicId = getCloudinaryPublicId(photoPath);
+
+    if (publicId) {
+      cloudinary.uploader
+        .destroy(publicId, { resource_type: "image" })
+        .catch((error) => {
+          console.error("Unable to remove Cloudinary photo:", error.message);
+        });
+    }
+
+    return;
+  }
+
   const fullPath = path.resolve(STORAGE_ROOT, photoPath);
   const relativePath = path.relative(UPLOAD_DIR, fullPath);
 
-  // Prevent deleting files outside the animal upload directory.
   if (
     !relativePath ||
     relativePath === ".." ||
@@ -91,6 +175,7 @@ function removeStoredPhoto(photoPath) {
 
 module.exports = {
   uploadPhotos,
+  uploadFilesToCloudinary,
   removeFiles,
   removeStoredPhoto,
 };

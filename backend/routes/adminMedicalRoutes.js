@@ -25,6 +25,41 @@ const RECORD_SELECT = `
   JOIN animals an ON an.animal_id = mr.animal_id
   LEFT JOIN users u ON u.user_id = mr.recorded_by`;
 
+const PRIMARY_PHOTO_SELECT = `
+  SELECT animal_id, photo_path
+  FROM (
+    SELECT
+      animal_id,
+      photo_path,
+      ROW_NUMBER() OVER (
+        PARTITION BY animal_id
+        ORDER BY is_primary DESC, photo_id ASC
+      ) AS photoRank
+    FROM animal_photos
+  ) rankedPhotos
+  WHERE photoRank = 1
+`;
+
+const LATEST_CHECKUP_SELECT = `
+  SELECT
+    medical_record_id,
+    animal_id,
+    next_checkup
+  FROM (
+    SELECT
+      medical_record_id,
+      animal_id,
+      next_checkup,
+      ROW_NUMBER() OVER (
+        PARTITION BY animal_id
+        ORDER BY treatment_date DESC, medical_record_id DESC
+      ) AS recordRank
+    FROM medical_records
+    WHERE next_checkup IS NOT NULL
+  ) rankedRecords
+  WHERE recordRank = 1
+`;
+
 router.param("id", (req, res, next, value) => {
   if (!/^\d+$/.test(value)) {
     return res.status(404).json({ message: "Record not found." });
@@ -80,7 +115,11 @@ function readRecordBody(body = {}) {
 }
 
 async function animalExists(animalId) {
-  const [rows] = await pool.query("SELECT animal_id FROM animals WHERE animal_id = ?", [animalId]);
+  const [rows] = await pool.query(
+    "SELECT animal_id FROM animals WHERE animal_id = ?",
+    [animalId]
+  );
+
   return Boolean(rows[0]);
 }
 
@@ -94,25 +133,21 @@ router.get("/checkups", async (req, res) => {
        mr.medical_record_id AS recordId,
        DATE_FORMAT(mr.next_checkup, '%Y-%m-%d') AS dueDate,
        DATEDIFF(mr.next_checkup, CURDATE()) AS daysUntil,
-       (SELECT p.photo_path
-          FROM animal_photos p
-          WHERE p.animal_id = a.animal_id
-          ORDER BY p.is_primary DESC, p.photo_id ASC
-          LIMIT 1) AS primaryPhoto
+       photos.photo_path AS primaryPhoto
      FROM animals a
-     JOIN medical_records mr ON mr.medical_record_id = (
-       SELECT m2.medical_record_id
-       FROM medical_records m2
-       WHERE m2.animal_id = a.animal_id AND m2.next_checkup IS NOT NULL
-       ORDER BY m2.treatment_date DESC, m2.medical_record_id DESC
-       LIMIT 1
-     )
+     JOIN (${LATEST_CHECKUP_SELECT}) mr
+       ON mr.animal_id = a.animal_id
+     LEFT JOIN (${PRIMARY_PHOTO_SELECT}) photos
+       ON photos.animal_id = a.animal_id
      WHERE a.adoption_status <> 'Adopted'
      ORDER BY mr.next_checkup ASC, a.name ASC`
   );
 
   res.json({
-    checkups: rows.map((row) => ({ ...row, daysUntil: Number(row.daysUntil) })),
+    checkups: rows.map((row) => ({
+      ...row,
+      daysUntil: Number(row.daysUntil),
+    })),
   });
 });
 
@@ -127,9 +162,10 @@ router.get("/", async (req, res) => {
 });
 
 router.get("/:id", async (req, res) => {
-  const [rows] = await pool.query(`${RECORD_SELECT} WHERE mr.medical_record_id = ?`, [
-    req.params.id,
-  ]);
+  const [rows] = await pool.query(
+    `${RECORD_SELECT} WHERE mr.medical_record_id = ?`,
+    [req.params.id]
+  );
 
   if (!rows[0]) {
     return res.status(404).json({ message: "Record not found." });
@@ -140,6 +176,7 @@ router.get("/:id", async (req, res) => {
 
 router.post("/", async (req, res) => {
   const { data, error } = readRecordBody(req.body);
+
   if (error) {
     return res.status(400).json({ message: error });
   }
@@ -162,11 +199,15 @@ router.post("/", async (req, res) => {
     ]
   );
 
-  res.status(201).json({ id: result.insertId, message: "Medical record added." });
+  res.status(201).json({
+    id: result.insertId,
+    message: "Medical record added.",
+  });
 });
 
 router.put("/:id", async (req, res) => {
   const { data, error } = readRecordBody(req.body);
+
   if (error) {
     return res.status(400).json({ message: error });
   }
@@ -175,6 +216,7 @@ router.put("/:id", async (req, res) => {
     "SELECT medical_record_id FROM medical_records WHERE medical_record_id = ?",
     [req.params.id]
   );
+
   if (!existing[0]) {
     return res.status(404).json({ message: "Record not found." });
   }
@@ -201,9 +243,10 @@ router.put("/:id", async (req, res) => {
 });
 
 router.delete("/:id", async (req, res) => {
-  const [result] = await pool.query("DELETE FROM medical_records WHERE medical_record_id = ?", [
-    req.params.id,
-  ]);
+  const [result] = await pool.query(
+    "DELETE FROM medical_records WHERE medical_record_id = ?",
+    [req.params.id]
+  );
 
   if (result.affectedRows === 0) {
     return res.status(404).json({ message: "Record not found." });

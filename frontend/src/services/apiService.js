@@ -95,5 +95,11 @@ export async function apiBlobRequest(path) {
 }
 
 export function photoUrl(path) {
-  return path ? `${API_ORIGIN}/${path}` : null;
+  if (!path) return null;
+
+  if (/^https?:\/\//i.test(path)) {
+    return path;
+  }
+
+  return `${API_ORIGIN}/${String(path).replace(/^\/+/, "")}`;
 }

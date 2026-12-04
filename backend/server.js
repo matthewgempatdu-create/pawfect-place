@@ -1,4 +1,3 @@
-
 require("dotenv").config();
 
 const path = require("path");
@@ -29,8 +28,6 @@ if (!process.env.JWT_SECRET) {
 
 const app = express();
 
-// Use Railway's persistent volume when deployed.
-// Fall back to the backend folder during local development.
 const STORAGE_ROOT =
   process.env.RAILWAY_VOLUME_MOUNT_PATH || __dirname;
 

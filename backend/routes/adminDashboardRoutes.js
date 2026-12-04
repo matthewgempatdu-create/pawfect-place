@@ -9,6 +9,41 @@ router.use(verifyToken, requireRole("admin", "staff"));
 const SOON_DAYS = 14;
 const PREVIEW_COUNT = 5;
 
+const PRIMARY_PHOTO_SELECT = `
+  SELECT animal_id, photo_path
+  FROM (
+    SELECT
+      animal_id,
+      photo_path,
+      ROW_NUMBER() OVER (
+        PARTITION BY animal_id
+        ORDER BY is_primary DESC, photo_id ASC
+      ) AS photoRank
+    FROM animal_photos
+  ) rankedPhotos
+  WHERE photoRank = 1
+`;
+
+const LATEST_CHECKUP_SELECT = `
+  SELECT
+    medical_record_id,
+    animal_id,
+    next_checkup
+  FROM (
+    SELECT
+      medical_record_id,
+      animal_id,
+      next_checkup,
+      ROW_NUMBER() OVER (
+        PARTITION BY animal_id
+        ORDER BY treatment_date DESC, medical_record_id DESC
+      ) AS recordRank
+    FROM medical_records
+    WHERE next_checkup IS NOT NULL
+  ) rankedRecords
+  WHERE recordRank = 1
+`;
+
 async function one(sql) {
   const [rows] = await pool.query(sql);
   return rows[0];
@@ -36,18 +71,25 @@ router.get("/", async (req, res) => {
            COALESCE(SUM(adoption_status = 'Adopted'), 0) AS adopted,
            COALESCE(SUM(adoption_status = 'Unavailable'), 0) AS unavailable
          FROM animals`),
+
     one(`SELECT
            COALESCE(SUM(application_status = 'Submitted'), 0) AS submitted,
            COALESCE(SUM(application_status = 'Under Review'), 0) AS underReview
          FROM adoption_applications`),
+
     one(`SELECT COUNT(*) AS total
          FROM adoption_applications ap
-         LEFT JOIN adoptions adp ON adp.application_id = ap.application_id
-         WHERE ap.application_status = 'Approved' AND adp.adoption_id IS NULL`),
+         LEFT JOIN adoptions adp
+           ON adp.application_id = ap.application_id
+         WHERE ap.application_status = 'Approved'
+           AND adp.adoption_id IS NULL`),
+
     one("SELECT COUNT(*) AS total FROM adopters"),
+
     one(`SELECT COUNT(*) AS total
          FROM adoptions
          WHERE adoption_date >= DATE_FORMAT(CURDATE(), '%Y-%m-01')`),
+
     many(`SELECT
             ap.application_id AS id,
             ap.application_status AS status,
@@ -56,40 +98,38 @@ router.get("/", async (req, res) => {
             an.animal_id AS animalId,
             an.name AS animalName,
             (adp.adoption_id IS NOT NULL) AS adopted,
-            (SELECT p.photo_path
-               FROM animal_photos p
-               WHERE p.animal_id = an.animal_id
-               ORDER BY p.is_primary DESC, p.photo_id ASC
-               LIMIT 1) AS primaryPhoto
+            photos.photo_path AS primaryPhoto
           FROM adoption_applications ap
-          JOIN adopters ad ON ad.adopter_id = ap.adopter_id
-          JOIN animals an ON an.animal_id = ap.animal_id
-          LEFT JOIN adoptions adp ON adp.application_id = ap.application_id
+          JOIN adopters ad
+            ON ad.adopter_id = ap.adopter_id
+          JOIN animals an
+            ON an.animal_id = ap.animal_id
+          LEFT JOIN adoptions adp
+            ON adp.application_id = ap.application_id
+          LEFT JOIN (${PRIMARY_PHOTO_SELECT}) photos
+            ON photos.animal_id = an.animal_id
           ORDER BY ap.application_date DESC, ap.application_id DESC
           LIMIT ${PREVIEW_COUNT}`),
+
     many(`SELECT
             a.animal_id AS animalId,
             a.name AS animalName,
             DATE_FORMAT(mr.next_checkup, '%Y-%m-%d') AS dueDate,
             DATEDIFF(mr.next_checkup, CURDATE()) AS daysUntil,
-            (SELECT p.photo_path
-               FROM animal_photos p
-               WHERE p.animal_id = a.animal_id
-               ORDER BY p.is_primary DESC, p.photo_id ASC
-               LIMIT 1) AS primaryPhoto
+            photos.photo_path AS primaryPhoto
           FROM animals a
-          JOIN medical_records mr ON mr.medical_record_id = (
-            SELECT m2.medical_record_id
-            FROM medical_records m2
-            WHERE m2.animal_id = a.animal_id AND m2.next_checkup IS NOT NULL
-            ORDER BY m2.treatment_date DESC, m2.medical_record_id DESC
-            LIMIT 1
-          )
+          JOIN (${LATEST_CHECKUP_SELECT}) mr
+            ON mr.animal_id = a.animal_id
+          LEFT JOIN (${PRIMARY_PHOTO_SELECT}) photos
+            ON photos.animal_id = a.animal_id
           WHERE a.adoption_status <> 'Adopted'
           ORDER BY mr.next_checkup ASC, a.name ASC`),
   ]);
 
-  const checkupList = checkups.map((row) => ({ ...row, daysUntil: Number(row.daysUntil) }));
+  const checkupList = checkups.map((row) => ({
+    ...row,
+    daysUntil: Number(row.daysUntil),
+  }));
 
   res.json({
     stats: {
@@ -107,13 +147,17 @@ router.get("/", async (req, res) => {
       },
       checkups: {
         overdue: checkupList.filter((item) => item.daysUntil < 0).length,
-        dueSoon: checkupList.filter((item) => item.daysUntil >= 0 && item.daysUntil <= SOON_DAYS)
-          .length,
+        dueSoon: checkupList.filter(
+          (item) => item.daysUntil >= 0 && item.daysUntil <= SOON_DAYS
+        ).length,
       },
       adopters: Number(adopters.total),
       adoptedThisMonth: Number(adoptedThisMonth.total),
     },
-    recentApplications: recentApplications.map((row) => ({ ...row, adopted: Boolean(row.adopted) })),
+    recentApplications: recentApplications.map((row) => ({
+      ...row,
+      adopted: Boolean(row.adopted),
+    })),
     upcomingCheckups: checkupList.slice(0, PREVIEW_COUNT),
   });
 });
