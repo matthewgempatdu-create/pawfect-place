@@ -1,4 +1,3 @@
-
 const mysql = require("mysql2/promise");
 
 const pool = mysql.createPool({
@@ -9,6 +8,13 @@ const pool = mysql.createPool({
     database: process.env.DB_NAME,
     waitForConnections: true,
     connectionLimit: 10,
+
+    ssl: process.env.DB_ENABLE_SSL === "true"
+        ? {
+            minVersion: "TLSv1.2",
+            rejectUnauthorized: true,
+        }
+        : undefined,
 });
 
 module.exports = pool;
